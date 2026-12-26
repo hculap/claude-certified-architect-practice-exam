@@ -15,24 +15,27 @@ Related reading:
 - [Claude Certified Architect exam questions and answers](https://szymonpaluch.com/blog/posts/claude-certified-architect-practice-questions): three sample questions worked through, with the traps and study sources
 - [Claude Certified Architect Foundations: my exam experience](https://szymonpaluch.com/blog/posts/claude-certified-architect-exam), the author's account of the exam day
 
-## All four practice exams
+## Choose a free practice exam
 
-szymonpaluch.com runs a free practice exam for each Claude certification. The `index.html` in this repo is a separate, older version of the Architect – Foundations one.
+The downloadable app here is an earlier version of the Architect – Foundations mock. The current browser versions below include study mode, a timed attempt and a breakdown by domain. You can see your answers and explanations without an account.
 
-| Certification | Code | Questions | Practice exam |
-|---|---|---|---|
-| Claude Certified Associate – Foundations | CCAO-F | 60 | [Take it](https://szymonpaluch.com/claude-certified-associate-practice-exam) |
-| Claude Certified Developer – Foundations | CCDV-F | 53 | [Take it](https://szymonpaluch.com/claude-certified-developer-practice-exam) |
-| Claude Certified Architect – Foundations | CCAR-F | 60 | [Take it](https://szymonpaluch.com/claude-certified-architect-practice-exam) (questions in this repo) |
-| Claude Certified Architect – Professional | CCAR-P | 63 | [Take it](https://szymonpaluch.com/claude-certified-architect-professional-practice-exam) |
+| Path | Foundations | Professional |
+|---|---|---|
+| Associate | [CCAO-F](https://szymonpaluch.com/claude-certified-associate-practice-exam) | — |
+| Developer | [CCDV-F](https://szymonpaluch.com/claude-certified-developer-practice-exam) | [CCDV-P](https://szymonpaluch.com/claude-certified-developer-professional-practice-exam) |
+| Architect | [CCAR-F](https://szymonpaluch.com/claude-certified-architect-practice-exam) | [CCAR-P](https://szymonpaluch.com/claude-certified-architect-professional-practice-exam) |
 
-All four on one page: [Claude certification practice exams](https://szymonpaluch.com/claude-certification-practice-exams).
+[Compare the practice exams](https://szymonpaluch.com/claude-certification-practice-exams) to choose a starting point.
+
+### Study with other consultants
+
+Already shipped an LLM project? Szymon Paluch runs the [Certified AI Consultant Program](https://szymonpaluch.com/certified-ai-consultant-program?utm_source=github&utm_medium=readme&utm_campaign=cac-practice-community&utm_content=exam-repo), a paid membership with live sessions, extra practice sets and a private Discord. Applying is free. Members pay after acceptance, and exam fees are separate.
 
 ## The question bank
 
 - **[questions/ccar-f.md](questions/ccar-f.md)**: all 60 questions grouped by domain, with the scenario, the options, the correct answer and its explanation. Answers are folded, so you can try each question first. Where an explanation names a wrong option by its letter, that sentence is shown as "Why B is wrong".
-- **[PDF](https://szymonpaluch.com/downloads/claude-certified-architect-foundations-practice-questions.pdf)**: the same 60 questions with answers and explanations, no form to fill in.
-- **Inside Claude**: the site runs a public MCP server that serves the same 60 questions one at a time in chat, with no signup or API key. [Setup for Claude and Claude Code](https://szymonpaluch.com/claude-certified-architect-practice-exam#mcp).
+- **[PDF](https://szymonpaluch.com/downloads/claude-certified-architect-foundations-practice-questions.pdf)** — Architect Foundations practice questions with answers and explanations, no form to fill in.
+- **Inside Claude** — the site runs a public MCP server that serves practice questions individually in chat, with no signup or API key. [Setup for Claude and Claude Code](https://szymonpaluch.com/claude-certified-architect-practice-exam#mcp).
 
 `questions/ccar-f.md` and the question data in `index.html` (`window.EXAM_DATA`) are both written from the JSON bank behind the online exam, so do not edit either by hand. To regenerate them, or to check that they still match the bank:
 

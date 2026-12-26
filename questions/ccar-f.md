@@ -6,7 +6,7 @@ Unofficial CCAR-F practice: **60 original single-answer questions** across all s
 
 Unofficial practice material: not affiliated with, endorsed by, or sponsored by Anthropic. The questions are original.
 
-Take the same questions in the [interactive practice exam](https://szymonpaluch.com/claude-certified-architect-practice-exam), with study and timed modes, scoring and a per-domain breakdown. Each answer below is hidden in a collapsed block. Practice exams for the other Claude certifications: [all four exams](https://szymonpaluch.com/claude-certification-practice-exams).
+Try the current [interactive practice exam](https://szymonpaluch.com/claude-certified-architect-practice-exam) instead of this earlier snapshot if you want timed practice and a per-domain breakdown. Each answer below is hidden in a collapsed block. [Compare all Claude practice exams](https://szymonpaluch.com/claude-certification-practice-exams).
 
 ## Domains
 
