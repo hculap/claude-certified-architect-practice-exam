@@ -218,7 +218,7 @@ function renderMarkdown() {
     '',
     'Unofficial practice material: not affiliated with, endorsed by, or sponsored by Anthropic. The questions are original.',
     '',
-    `Try the current [interactive practice exam](${examUrl}) instead of this earlier snapshot if you want timed practice and a per-domain breakdown. Each answer below is hidden in a collapsed block. [Compare all Claude practice exams](https://szymonpaluch.com/claude-certification-practice-exams).`,
+    `For timed practice and a per-domain breakdown, try the [interactive practice exam](${examUrl}). Each answer below is hidden in a collapsed block. [Compare all Claude practice exams](https://szymonpaluch.com/claude-certification-practice-exams).`,
     '',
     '## Domains',
     '',
