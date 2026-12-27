@@ -2,7 +2,7 @@
 
 A free, unofficial **Claude Certified Architect practice exam** for the Anthropic **Claude Certified Architect – Foundations** certification (exam code **CCAR-F**): 60 original single-answer questions across all six exam scenarios, each with an explanation. Take it as a CCA Foundations mock exam in the browser, read the [whole question bank in Markdown](questions/ccar-f.md), or download it as a PDF.
 
-**About the format.** Anthropic's CCAR-F also uses multiple-response items and selects four of the six scenarios for each sitting; this practice exam does neither. The 120-minute timer is there to practise pacing. The score is this tool's own formula: it does not reproduce Anthropic's exam or its scoring.
+**About the format.** [Anthropic’s December 2026 CCAR-F guide](https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf) describes multiple-choice questions based on four of six scenarios. This mock covers all six with a single correct answer per question. Use the 120-minute timer to practise pacing. The mock uses its own scoring formula.
 
 > **Unofficial practice material.** This project is not affiliated with, endorsed by, or sponsored by Anthropic. All questions are original, written from the publicly available exam guide. See [Disclaimer](#disclaimer).
 
