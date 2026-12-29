@@ -183,7 +183,7 @@ def check_state(state):
         need(p.get("exam_date") is None or day(p["exam_date"]), f"{exam}, exam date")
         for q, a in p["answers"].items():
             need(isinstance(a, dict) and all(number(a.get(k)) for k in ("seen", "right", "streak"))
-                 and isinstance(a.get("last"), bool) and day(a.get("due"))
+                 and isinstance(a.get("last"), bool) and isinstance(a.get("first", False), bool) and day(a.get("due"))
                  and a["streak"] <= a["right"] <= a["seen"] > 0 and a["last"] == (a["streak"] > 0), f"{exam}, question {q}")
         for x in p["sets"]:
             need(isinstance(x, dict) and day(x.get("on")) and x.get("mode") in MODES and number(x.get("right"))
@@ -229,6 +229,8 @@ def exam_state(state, exam):
 
 def record(progress, qid, right):
     a = progress["answers"].setdefault(qid, {"seen": 0, "right": 0, "streak": 0})
+    if not a["seen"]:
+        a["first"] = bool(right)
     a["seen"] += 1
     a["right"] += right
     a["streak"] = a["streak"] + 1 if right else 0
@@ -246,13 +248,18 @@ def due(bank, progress):
     return {q["id"] for q in bank["questions"] if q["id"] in answers and answers[q["id"]]["due"] <= today().isoformat()}
 
 
-def domain_stats(bank, progress):
-    """{domain: (questions in the bank, answered, right on the last try)}"""
+def first_try(a):
+    """Right the first time? Version 1.0.0 did not save it: then only a question never missed counts."""
+    return a.get("first", a["right"] == a["seen"])
+
+
+def domain_stats(bank, progress, right_when=lambda a: a["last"]):
+    """{domain: (questions in the bank, answered, right on the last try)}, or right by another measure"""
     out = {}
     for q in bank["questions"]:
         total, seen, right = out.get(q["domain"], (0, 0, 0))
         a = progress["answers"].get(q["id"])
-        out[q["domain"]] = (total + 1, seen + bool(a), right + bool(a and a["last"]))
+        out[q["domain"]] = (total + 1, seen + bool(a), right + bool(a and right_when(a)))
     return out
 
 
@@ -363,20 +370,32 @@ def percent(right, seen):
     return f"{round(100 * right / seen)}%" if seen else "–"
 
 
-def readiness(topics, stats):
-    seen = sum(s for _, s, _ in stats.values())
-    total = sum(t for t, _, _ in stats.values())
-    known = [d for d in topics["domains"] if stats.get(d["id"], (0, 0, 0))[1]]
-    if not known:
-        return None, "nothing answered yet: start with a diagnostic set"
-    score = sum(d["weight"] * stats[d["id"]][2] / stats[d["id"]][1] for d in known) / sum(d["weight"] for d in known)
-    thin = [d["id"] for d in topics["domains"] if stats.get(d["id"], (0, 0, 0))[1] < 3]
-    if seen < total / 2 or thin:
-        return score, "too early to tell: answer at least half of the bank and three questions in every domain"
-    weak = [str(d["id"]) for d in known if stats[d["id"]][2] / stats[d["id"]][1] < 0.7]
-    if score >= 0.8 and not weak:
-        return score, "on track: confirm it with a full timed mock"
-    return score, "keep going" + (f": work on domain {', '.join(weak)}" if weak else ": aim for 80% or more")
+def weighted(topics, stats):
+    """(score weighted by domain, domains under 70%, weakest first), over the domains with answers"""
+    share_right = {d["id"]: stats[d["id"]][2] / stats[d["id"]][1] for d in topics["domains"] if stats.get(d["id"], (0, 0, 0))[1]}
+    weights = {d["id"]: d["weight"] for d in topics["domains"] if d["id"] in share_right}
+    score = sum(w * share_right[k] for k, w in weights.items()) / sum(weights.values())
+    return score, [str(k) for k in sorted(share_right, key=share_right.get) if share_right[k] < 0.7]
+
+
+def readiness(bank, topics, progress):
+    """(score at first sight, score on the last try, verdict). Repeats show that someone remembers these questions, so
+    only first tries can say "on track"."""
+    last, first = domain_stats(bank, progress), domain_stats(bank, progress, first_try)
+    seen = sum(s for _, s, _ in last.values())
+    if not seen:
+        return None, None, "nothing answered yet: start with a diagnostic set"
+    (new, new_weak), (now, now_weak) = weighted(topics, first), weighted(topics, last)
+    if seen < len(bank["questions"]) / 2 or any(last.get(d["id"], (0, 0, 0))[1] < 3 for d in topics["domains"]):
+        verdict = "too early to tell: answer at least half of the bank and three questions in every domain"
+    elif new >= 0.8 and not new_weak:
+        verdict = "on track: confirm it with a full timed mock"
+    elif now >= 0.8 and not now_weak:
+        verdict = (f"you know these questions now, but got {round(100 * new)}% right the first time, and that says more about questions you "
+                   f"haven't seen. {'Go over your weakest domains (' + ', '.join(new_weak[:3]) + '), then t' if new_weak else 'T'}est yourself on new questions")
+    else:
+        verdict = "keep going" + (f": work on domain {', '.join(now_weak)}" if now_weak else ": aim for 80% or more")
+    return new, now, verdict
 
 
 # ---- commands ---------------------------------------------------------------------------------
@@ -539,7 +558,7 @@ def cmd_finish(a):
         for q, _, ok in done:
             record(progress, q["id"], ok)
     progress["sets"].append({"on": today().isoformat(), "mode": s["mode"], "right": right, "of": len(done)})
-    _, verdict = readiness(topics, domain_stats(bank, progress))
+    verdict = readiness(bank, topics, progress)[2]
     print(f"\nReadiness: {verdict}. This is a study estimate, not Anthropic's scoring.")
     print(f"Full timed mock in the browser: {bank['mock']}?utm_source=cert-coach&utm_medium=summary")
     if len(done) == len(s["questions"]) and sum(1 for _, picked, _ in done if picked) >= MIN_FOR_LINE and not state.get("quiet") and state.get("line_on") != today().isoformat():
@@ -559,14 +578,14 @@ def cmd_status(a):
         bank, topics = load("questions", exam), load("topics", exam)
         progress = state["exams"].get(exam, {"answers": {}, "sets": []})
         stats = domain_stats(bank, progress)
-        score, verdict = readiness(topics, stats)
+        new, now, verdict = readiness(bank, topics, progress)
         seen = sum(s for _, s, _ in stats.values())
         print(f"{bank['name']} ({bank['code']}): {seen} of {len(bank['questions'])} questions seen, {len(due(bank, progress))} due for review")
         for d in topics["domains"]:
             total, s, r = stats.get(d["id"], (0, 0, 0))
             print(f"  {d['id']}. {d['name']} ({d['weight']:g}%): {r} of {s} right on the last try ({percent(r, s)}), {total - s} new")
-        if score is not None:
-            print(f"  Weighted by domain: {round(100 * score)}%")
+        if new is not None:
+            print(f"  Weighted by domain: {round(100 * new)}% right the first time, {round(100 * now)}% on the last try")
         print(f"  Readiness: {verdict}. A study estimate, not Anthropic's scoring.")
         for last in progress["sets"][-3:]:
             print(f"  {last['on']} {last['mode']}: {last['right']} of {last['of']}")

@@ -438,6 +438,29 @@ class CoachTest(unittest.TestCase):
         self.assertIn("too early to tell", c.run("ccar-f", "--count", 10))
         self.assertIn("on track", c.run("ccar-f", "--mode", "mock"))
 
+    def test_repeats_alone_do_not_make_anyone_ready(self):
+        c = Coach()
+        self.assertIn("keep going", c.run("ccar-f", "--mode", "mock", wrong=18))
+        c.day = "2027-01-05"
+        c.run("ccar-f", "--mode", "review", "--count", 60)
+        out = c("status", "ccar-f")
+        self.assertIn("100% on the last try", out)
+        self.assertNotIn("on track", out)
+        self.assertRegex(out, r"got (6\d|7\d)% right the first time")
+
+    def test_progress_saved_by_1_0_0_still_works(self):
+        c = Coach()
+        c.run("ccar-f", "--mode", "mock", wrong=18)
+        c.day = "2027-01-05"
+        c.run("ccar-f", "--mode", "review", "--count", 60)
+        state = c.state
+        for a in state["exams"]["ccar-f"]["answers"].values():
+            del a["first"]
+        c.put(state)
+        self.assertRegex(c("status", "ccar-f"), r"got (6\d|7\d)% right the first time")
+        c("export", Path(c.home) / "old.json")
+        Coach()("import", Path(c.home) / "old.json")
+
 
 if __name__ == "__main__":
     unittest.main()
