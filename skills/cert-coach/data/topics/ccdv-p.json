@@ -228,7 +228,7 @@
        ]
       },
       {
-       "text": "When tenants experience delays despite available API capacity, inspect queue order and worker utilization. If one tenant’s backlog monopolizes workers, use separate tenant queues, fair scheduling and concurrency caps. Raising API limits alone will leave that scheduling problem intact.",
+       "text": "Workspace limits can keep one workload from using the whole organization's API allowance, but they cannot raise the organization's own limits. Read the rate-limit headers to see how much capacity remains. If plenty is left while requests still wait, look for the bottleneck in your own service before asking for higher limits.",
        "questions": [
         42
        ],
@@ -403,7 +403,7 @@
        ]
       },
       {
-       "text": "When every failure must be retained, record all requests and decide which traces to keep after completion. Preserve failures and a uniform random sample of all traffic. Use the representative sample to estimate failure rates across cohorts.",
+       "text": "The sampled flag in your `traceparent` header decides whether the Claude API emits spans for a request. The SDK follows your application's sampler, so check its settings when traces are missing. Before comparing cohorts, confirm how the stored traces were selected, because a skewed selection distorts failure rates.",
        "questions": [
         61
        ],
@@ -451,7 +451,7 @@
        ]
       },
       {
-       "text": "Diagnose intermittent failures by replaying recorded tool responses and running repeated trials with the same configuration. Once the inputs are controlled, vary one factor at a time. Comparing models against changing live data makes the cause of any difference unclear.",
+       "text": "Agents can take different paths from the same prompt, so one rerun rarely explains an intermittent failure. Read full traces to see where the runs diverge. Start each trial from a clean environment, because state shared between trials can cause failures that have nothing to do with the agent.",
        "questions": [
         54
        ],
@@ -467,7 +467,7 @@
      "name": "Incident Response and Learning Loops",
      "notes": [
       {
-       "text": "Contain an incident before completing the investigation. When errors implicate a recent release, roll back the affected change. If a feature flag isolates the failing cohort, use it to preserve beneficial behavior elsewhere while investigating the cause.",
+       "text": "Reduce user impact before the investigation is complete. Check whether the start of the errors matches a recent change, and use the error type to separate a malformed request from a service fault. After a rollback, confirm recovery with production quality signals, since noisy evaluations can miss a real degradation.",
        "questions": [
         48,
         51
@@ -749,7 +749,7 @@
      "name": "Threat Defense and Adversarial Testing for Agentic Systems",
      "notes": [
       {
-       "text": "Assume that some injected instruction succeeds. Screening content and prompt rules lower the odds; what limits the damage is an agent with few tools, no unneeded secrets and closed exits. The reply is an exit too, so restrict the outside hosts from which a chat client loads links and images.",
+       "text": "Assume that some injected instruction succeeds. Screening content and prompt rules lower the odds; least privilege limits the damage. Give the agent few tools, narrow permissions, a sandbox and no secrets it does not need. Data can also leave through the agent's own replies, so include them when you review exfiltration paths.",
        "questions": [
         7,
         35

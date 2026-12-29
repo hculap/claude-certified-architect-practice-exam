@@ -105,7 +105,7 @@
        ]
       },
       {
-       "text": "A loop whose only exit is the model's own decision has no upper bound. Let your own code limit rounds or spend, then turn tool use off for one last request so the user still gets a reply. A limit written in the prompt helps, but the model can overrun it.",
+       "text": "Without a limit, an agent loop runs until the model decides it is finished, which can take long on open-ended work. Set a turn or spend cap in code and handle the result that reports it was reached. When counting turns, leave room for the final text reply, or the run can end without one.",
        "questions": [
         55
        ],
@@ -183,7 +183,7 @@
      "name": "Application Boundary and Surface Behavior",
      "notes": [
       {
-       "text": "By default, the Messages API relies on the history supplied with each request. Beta message threads can retain short-lived context. Keep authoritative history on your server, accept only new client input, and provide dates, timezones and standing instructions that the application requires.",
+       "text": "By default, the Messages API is stateless, so your application sends the conversation history with each request. Beta message threads can hold context for a short time, but they are best-effort, so keep your own full copy. The claude.ai system prompt does not apply to API calls, so supply the context your application needs.",
        "questions": [
         45,
         61
@@ -474,7 +474,7 @@
        ]
       },
       {
-       "text": "Identical inputs can give different outputs, and even a temperature of zero is not fully deterministic. Each Claude model ID already names a fixed snapshot, so pinning does not remove the variation either. Where a result has to stand, keep the first one as the record and tighten the criteria that leave borderline cases open.",
+       "text": "Identical inputs can give different outputs, and even a temperature of zero is not fully deterministic. Each Claude model ID already names a fixed snapshot, so pinning does not remove the variation either. Design and test your application to tolerate some variation instead of relying on exact repeats.",
        "questions": [
         16
        ],
@@ -510,7 +510,7 @@
        ]
       },
       {
-       "text": "Recount your prompts before moving to a new model, because tokenizers change between generations and the same text can use more tokens. Pass the new model ID to the token counting endpoint. Counts stored from an older model can understate the total, which matters most for inputs close to a context or budget limit.",
+       "text": "Recount your prompts before moving to a new model, because it may use a different tokenizer. Claude 4.7 and later models produce roughly 30 percent more tokens than earlier ones for the same text, though the increase varies with content. Pass the new model ID to the token counting endpoint instead of reusing old counts.",
        "questions": [
         64
        ],
@@ -734,7 +734,7 @@
      "name": "Deterministic Guardrails and Least Privilege",
      "notes": [
       {
-       "text": "Put rules that nobody may switch off in managed settings, deployed by file or device management. User, project and command-line values cannot loosen them, and they apply in any folder on that machine. Settings committed to a project protect that repository only, so they cannot carry a policy for the whole organization.",
+       "text": "Deploy organization rules in managed settings, by file or device management, because they rank above user, project and command-line settings. Some managed keys, such as the model or default permission mode, only set a default that a developer can change with a flag, so also deploy the key that limits that choice.",
        "questions": [
         33
        ],
@@ -744,7 +744,7 @@
        ]
       },
       {
-       "text": "Test hook matchers against the actual tool names. A plain name matches exactly, while a regular expression such as `^mcp__warehouse__.*$` covers a server’s tools. Use `PreToolUse` to prevent execution. A `PostToolUse` hook can inspect an action only after it has run.",
+       "text": "Test hook matchers against the actual tool names. A matcher with only letters, digits and underscores is compared as an exact string, while other characters such as `.*` make it a regular expression. Use `PreToolUse` to prevent execution. A `PostToolUse` hook can inspect an action only after it has run.",
        "questions": [
         58
        ],
@@ -852,7 +852,7 @@
        ]
       },
       {
-       "text": "The 2026-07-28 revision of MCP has no protocol-level session, so never infer state from the connection. Return an explicit identifier when a tool creates something and require it later. It grants no rights, so check the caller's authorization every time, and report an unknown or expired one as a tool execution error.",
+       "text": "The 2026-07-28 revision of MCP has no protocol-level session, so do not infer state from the connection. Pass state between calls through an explicit, opaque handle. On authenticated servers, the handle alone grants no access. On unauthenticated servers it acts as a bearer token, so make it hard to guess and limit its lifetime.",
        "questions": [
         56
        ],

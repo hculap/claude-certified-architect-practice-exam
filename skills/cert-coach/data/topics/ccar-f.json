@@ -248,7 +248,7 @@
        ]
       },
       {
-       "text": "Give each tool one clear purpose. If a single tool hides actions with different consequences, the model has to guess which one it triggers, so make the choice explicit: separate names or a required action parameter, each described with the cases it suits. Extra policy text elsewhere leaves the ambiguity in place.",
+       "text": "Describe each tool in detail: what it does, when to use it, what every parameter means and which information it does not return. Group related operations when that makes selection clearer, but keep one distinct purpose per tool, since too many or overlapping tools can distract an agent.",
        "questions": [
         6
        ],
@@ -337,7 +337,7 @@
        ]
       },
       {
-       "text": "Expose stable reference material, such as a schema or a document catalog, as an MCP resource so it can be loaded straight into context. Tools suit actions and live queries. Rediscovering the same structure through repeated tool calls spends time and tokens in every session.",
+       "text": "MCP tools are model-controlled, so Claude can decide when to call them. Resources are application-driven, so the host determines how their content enters context. In Claude Code you can attach a resource with an @ mention, and Claude gets tools to list and read resources when the server supports them.",
        "questions": [
         41
        ],
@@ -606,7 +606,7 @@
      "name": "Design prompts with explicit criteria to improve precision and reduce false positives",
      "notes": [
       {
-       "text": "Define reportable categories, exclusions and severity criteria explicitly. When using Claude Opus 5 for code review, consider collecting findings first and filtering them separately, since instructions to be conservative can suppress useful findings.",
+       "text": "Define which findings count as important in your repository and which are minor at most. List the paths and categories to skip, such as generated code or anything CI already enforces, and cap minor comments so that reviews stay actionable.",
        "questions": [
         17,
         50
@@ -642,7 +642,7 @@
        ]
       },
       {
-       "text": "For judgment calls, let each example show why the chosen verdict beats the plausible alternative, so Claude learns the reasoning and can apply it to unseen cases. An exhaustive list of patterns never covers everything, and near-identical examples teach accidental features as if they were rules.",
+       "text": "Choose few-shot examples that closely match your real inputs, cover edge cases and differ enough that Claude does not pick up an accidental pattern. Wrap them in example tags to separate them from instructions, aim for three to five, and ask Claude to assess the set for relevance and diversity.",
        "questions": [
         51
        ],
@@ -781,7 +781,7 @@
      "name": "Manage conversation context to preserve critical information across long interactions",
      "notes": [
       {
-       "text": "Summaries blur exact values. Keep amounts, dates, identifiers and stated commitments in a structured facts block outside the summarized history and include it unchanged in each request. A larger window only delays the loss, and fetching the same data again every turn wastes calls.",
+       "text": "Compaction replaces detailed history with a summary, so early instructions and subtle but critical details can be lost. Decide in advance what must survive, have the agent write it to notes stored outside the context window, and tune the summarization prompt on long, complex traces.",
        "questions": [
         9
        ],
@@ -791,7 +791,7 @@
        ]
       },
       {
-       "text": "Limit tool output to the fields and lines needed for the next decision. Put critical constraints and summaries near the beginning under clear headings. Even when the input fits the context window, unnecessary material can reduce recall.",
+       "text": "Limit tool output to the fields needed for the next decision and organize the prompt into clearly labelled sections. Even when the input fits the context window, accuracy and recall degrade as tokens accumulate, so unnecessary material has a cost.",
        "questions": [
         21,
         36
@@ -809,7 +809,7 @@
      "name": "Design effective escalation and ambiguity resolution patterns",
      "notes": [
       {
-       "text": "When several records fit the available information, pause before taking an action that depends on identity. Ask for a distinguishing detail, verify it against the candidates and seek human assistance if the ambiguity remains unresolved.",
+       "text": "When a task has several valid approaches, let the agent ask instead of guessing. In the Agent SDK, Claude does this through AskUserQuestion, which reaches your canUseTool callback with multiple-choice options. If you restrict the tools array, include AskUserQuestion, or Claude cannot ask clarifying questions.",
        "questions": [
         10
        ],

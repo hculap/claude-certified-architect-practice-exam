@@ -59,7 +59,7 @@
        ]
       },
       {
-       "text": "Run long agent tasks independently of the client connection. Use an idempotency key to prevent duplicate submissions, checkpoint progress for recovery, and expose status and stored results through polling. Increasing a timeout alone provides none of those recovery guarantees.",
+       "text": "Judge the whole path from request to result, including interruptions. Networks can drop idle connections, so long requests suit streaming or batch processing, where results are polled. Stateful agents also need regular checkpoints and retry logic, so that a failure resumes from saved progress and avoids an expensive restart.",
        "questions": [
         48
        ],
@@ -94,7 +94,7 @@
        ]
       },
       {
-       "text": "For complex generation, extract requirements, check them against the source, and map each verified requirement to a planned section. Use code to reject incomplete mappings before drafting. An automated coverage check can enforce only the requirements it knows about.",
+       "text": "Prompt chaining trades latency for accuracy when work divides cleanly into fixed subtasks. Place a programmatic check after an intermediate step, so that a weak result is caught before later calls build on it. If the subtasks can't be predicted, an orchestrator that assigns them dynamically fits better.",
        "questions": [
         28
        ],
@@ -134,7 +134,7 @@
      "name": "Value-Based Architectural Decisions",
      "notes": [
       {
-       "text": "Rank proposals by their expected effect on the sponsor’s chosen outcome within the available budget. Identify where most of the delay or loss occurs. Improving a secondary step may save effort while producing little change in the business metric.",
+       "text": "Tie each architectural choice to a success criterion that reflects the application's purpose and its users' needs. Make it specific and measurable, set an achievable target against the current baseline, and weigh quality alongside latency and price. A strong score on an irrelevant metric adds little value.",
        "questions": [
         34
        ],
@@ -412,7 +412,7 @@
      "name": "Relieving the Binding Performance Constraint",
      "notes": [
       {
-       "text": "Identify whether the constraint is cost, completion time or responsiveness. Discounted batch processing may make a stronger model affordable for deferred work. Allow for batch expiration and plan a fallback. Streaming can support incremental processing when downstream work can begin early.",
+       "text": "Identify whether waiting time or cost is the constraint. Batch processing halves the price, and most batches finish within an hour, but unfinished requests expire after 24 hours. For interactive use, a faster model and shorter prompts and outputs reduce latency, while streaming improves perceived responsiveness.",
        "questions": [
         1
        ],
@@ -422,7 +422,7 @@
        ]
       },
       {
-       "text": "Run independent checks concurrently when capacity permits. Completion time can approach the duration of the slowest check while preserving the existing prompts. Measure coordination overhead, rate-limit pressure and accuracy before comparing this design with a combined prompt or faster model.",
+       "text": "Parallelization comes in two forms that serve different needs. Sectioning runs independent subtasks at the same time, which helps speed, while voting repeats one task to raise confidence. In both, code can combine the outputs. Where one step needs another's output, those steps have to stay sequential.",
        "questions": [
         26
        ],
@@ -437,7 +437,7 @@
      "name": "Instrumentation and Monitoring Gaps",
      "notes": [
       {
-       "text": "Record timings, token counts and errors for model calls, tools and subagents, and associate them with releases. Distributed traces make regressions easier to localize. Aggregate latency can reveal a slowdown, but identifying the responsible component requires more detailed measurements.",
+       "text": "User reports may say that an agent failed without showing why. Full production tracing helps reveal whether queries, source choices or tool failures were responsible. Also track the number and runtime of tool calls, token use and tool errors. Where privacy matters, monitor decision patterns without reading conversation contents.",
        "questions": [
         9
        ],
@@ -447,7 +447,7 @@
        ]
       },
       {
-       "text": "Monitor answer quality separately from infrastructure health. Grade production conversations against a rubric calibrated with human judgments. Stratify by important segments and choose enough observations to detect meaningful changes in each. Treat voluntary feedback as a supplementary, potentially biased signal.",
+       "text": "Combine several monitoring methods, because each one misses something. Production monitoring shows real behavior but lacks ground truth for grading. User feedback is sparse and skews toward severe problems. Reading transcripts exposes subtle failures but doesn't scale, and model graders need calibration against human experts.",
        "questions": [
         39
        ],
@@ -473,7 +473,7 @@
        ]
       },
       {
-       "text": "Combine semantic retrieval with BM25 when evaluations reveal missed identifiers or exact terms. Add document-specific context to chunks that lose meaning in isolation, and test reranking separately. Measure retrieval quality, latency and total cost before retaining each addition.",
+       "text": "Combine embeddings with BM25 when queries contain identifiers or exact terms that semantic search can miss. Before indexing, prepend a short explanation, specific to each chunk, that situates it in its document; generic document summaries brought little gain in Anthropic's tests. Reranking can help further but adds some latency.",
        "questions": [
         14
        ],
@@ -849,7 +849,7 @@
        ]
       },
       {
-       "text": "When every stage must succeed, overall reliability cannot exceed that of the weakest stage. Multiply individual success probabilities only when independence is justified. Measure actual end-to-end performance on representative cases and add intermediate checks to prevent errors from propagating.",
+       "text": "When ranking risks, look closely at autonomy: agents cost more than simpler designs, and their errors can compound over many turns. Reduce that exposure with sandboxed testing, guardrails, stopping conditions and checks on intermediate steps. Choose the simpler design unless added complexity demonstrably improves outcomes.",
        "questions": [
         10
        ],
@@ -864,7 +864,7 @@
      "name": "Human-in-the-Loop Checkpoints",
      "notes": [
       {
-       "text": "Route cases to reviewers using independent checks against trusted records and validated risk signals. Randomly sample passing cases to estimate missed errors. Compare expected review volume with staffing capacity, and test whether model confidence actually predicts mistakes before relying on it.",
+       "text": "Place human checkpoints where judgment matters most: when an agent meets a blocker, before high-stakes actions, and when automated checks keep refusing its steps. Let low-risk work that can be reviewed later proceed without prompts. A classifier still misses some dangerous actions, so it cannot replace careful review of high-stakes infrastructure.",
        "questions": [
         46
        ],
@@ -874,7 +874,7 @@
        ]
       },
       {
-       "text": "Give reviewers access to the underlying evidence and highlight claims that could not be verified. Seed known errors to measure detection rates. Frequent approvals can reduce attention, and adding another reviewer without improving the available evidence may leave the original weakness intact.",
+       "text": "Asking people to approve everything can weaken oversight: Claude Code users accept 93% of permission prompts, and repeated approvals reduce attention. Reserve prompts for actions with real downside potential, and handle routine work through allowlists or sandboxing. A high approval rate alone is not evidence of careful review.",
        "questions": [
         49
        ],
