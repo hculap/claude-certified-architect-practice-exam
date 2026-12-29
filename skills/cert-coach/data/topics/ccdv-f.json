@@ -744,7 +744,7 @@
        ]
       },
       {
-       "text": "Test hook matchers against the actual tool names. A matcher with only letters, digits and underscores is compared as an exact string, while other characters such as `.*` make it a regular expression. Use `PreToolUse` to prevent execution. A `PostToolUse` hook can inspect an action only after it has run.",
+       "text": "Test hook matchers against the actual tool names. Letters, digits, underscores, hyphens and spaces are compared as an exact name, and commas or pipes separate exact alternatives. A pattern such as `.*` turns the matcher into a regular expression. Use `PreToolUse` to block a call and `PostToolUse` to inspect one that succeeded.",
        "questions": [
         58
        ],

@@ -342,6 +342,7 @@
         41
        ],
        "sources": [
+        "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
         "https://modelcontextprotocol.io/specification/2026-07-28/server/resources",
         "https://code.claude.com/docs/en/mcp"
        ]
