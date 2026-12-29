@@ -6,6 +6,41 @@ A free, unofficial **Claude Certified Architect practice exam** for the Anthropi
 
 > **Unofficial practice material.** This project is not affiliated with, endorsed by, or sponsored by Anthropic. All questions are original, written from the publicly available exam guide. See [Disclaimer](#disclaimer).
 
+## Study with a coach in your AI agent
+
+**Cert Coach** is a free skill that turns Claude Code, Codex, Cursor and other agents into a study coach for **all five Claude certification exams**:
+
+- **Topics:** notes for every topic of the current exam guides, with links to Anthropic's own pages.
+- **Questions:** 340 original practice questions. You answer first, then see the key and the explanation.
+- **Weak spots:** a 10-question diagnostic, then practice weighted towards the domains you get wrong. Missed questions come back.
+- **Plan:** a day-by-day plan up to your exam date.
+- **Progress:** saved in a file where your agent runs, on your computer in Claude Code, Codex or Cursor. The skill sends nothing anywhere.
+
+Install it in the agents you use (needs Node.js 22.20 or newer):
+
+```bash
+npx skills add hculap/claude-certified-architect-practice-exam --skill cert-coach
+```
+
+Or as a Claude Code plugin, without Node.js:
+
+```
+/plugin marketplace add hculap/claude-certified-architect-practice-exam
+/plugin install cert-coach@cert-coach
+```
+
+On claude.ai (any plan, with code execution turned on), download `cert-coach.zip` from the [latest release](https://github.com/hculap/claude-certified-architect-practice-exam/releases/latest) and add it under **Plugins → Add → Upload plugin**. Files there may not survive until your next chat, so ask the coach to export your progress at the end and give it the file next time.
+
+Then say what you need:
+
+> Quiz me for the Claude Certified Developer exam
+>
+> Make me a study plan for CCAR-F, my exam is on 20 January
+>
+> Teach me domain 2 of the Architect Professional exam
+
+It needs Python 3.8 or newer. No skills in your app? The same free questions are in the [public MCP server](https://szymonpaluch.com/mcp).
+
 ## Try it online
 
 **▶ [Take the practice exam](https://szymonpaluch.com/claude-certified-architect-practice-exam)**: free, no account, runs in your browser.
@@ -84,8 +119,8 @@ Everything (questions, scoring, timer, UI) is a single self-contained HTML file.
 
 ## Disclaimer
 
-This is **unofficial practice material**. It is not affiliated with, endorsed by, or sponsored by Anthropic. All 60 questions are original work, written from the publicly available exam guide. They are not leaked, copied or reconstructed items from Anthropic's exam. Practising here does not guarantee any exam outcome. "Claude" is a trademark of Anthropic.
+This is **unofficial practice material**. It is not affiliated with, endorsed by, or sponsored by Anthropic. All questions are original work, written from the publicly available exam guides. They are not leaked, copied or reconstructed items from Anthropic's exam. Practising here does not guarantee any exam outcome. "Claude" is a trademark of Anthropic.
 
 ## License
 
-[MIT](LICENSE) © 2026 Szymon Paluch
+Code, `questions/ccar-f.md` and `index.html`: [MIT](LICENSE). The coach's data in `skills/cert-coach/data`: [CC BY-NC 4.0](skills/cert-coach/data/LICENSE). © 2026 Szymon Paluch
