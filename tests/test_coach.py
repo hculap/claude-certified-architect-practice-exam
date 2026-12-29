@@ -250,11 +250,26 @@ class CoachTest(unittest.TestCase):
         for command in (("next",), ("answer", c.token, "A"), ("finish",)):
             self.assertIn("--discard", c(*command, ok=False))
         self.assertIn("Open set", c("status"))
+        state["set"]["answers"] = [[7]]  # an option that the update took away: the progress still has to open
+        c.put(state)
+        c("status")
+        c("export")
+        c("start", "ccar-f", "--discard")
+        self.assertEqual(c.state["set"]["answers"], [])
         by_id = questions("ccar-f")
         some = list(by_id)[:3]
         before = coach.edition(by_id, some)
         by_id[some[1]]["options"].reverse()
         self.assertNotEqual(coach.edition(by_id, some), before)
+
+    def test_the_same_questions_again_get_another_code(self):
+        c = Coach()
+        codes = set()
+        for _ in range(6):
+            c("start", "ccao-f", "--count", 1, "--seed", 1, "--discard")
+            codes.add(c.state["set"]["code"])
+        self.assertEqual({len(x) for x in codes}, {6})
+        self.assertEqual(len(codes), 6)
 
     def test_no_lock_no_change(self):
         if os.name == "nt":
@@ -353,7 +368,8 @@ class CoachTest(unittest.TestCase):
                     spoil(lambda s: s["exams"]["ccar-f"]["sets"][0].update(right=999)),
                     spoil(lambda s: s["exams"]["ccar-f"]["answers"][qid].update(right=9)),
                     spoil(lambda s: s.update(set={**open_set, "questions": [qid, qid]})),
-                    spoil(lambda s: s.update(set={**open_set, "answers": [[7]]})),
+                    spoil(lambda s: s.update(set={**open_set, "answers": [[7]], "edition": coach.edition(questions("ccar-f"), [qid])})),
+                    spoil(lambda s: s.update(set={**open_set, "answers": [[8]]})),
                     spoil(lambda s: s.update(set={"exam": "ccar-f", "mode": "mock", "questions": [], "answers": [], "started": 1}))):
             c("import", "-", "--yes", ok=False, stdin=bad)
             self.assertEqual(c.state, good)

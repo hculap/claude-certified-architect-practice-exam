@@ -44,7 +44,7 @@ On Windows use `py` if `python3` is missing. `coach.py --help` lists every comma
 In every other set, one question at a time:
 
 1. Show the question exactly as printed: scenario, stem, options, and how many to select. Then stop and wait. No hints, no "think about…" unless they ask.
-2. Pass their choice to `answer` with the question's ID from its last line: `answer 3f9a1c-7e B`. Copy the ID whole: it keeps two chats and two sets apart. If the script says that it isn't the open question, run `next` and show that one. If they give up or ask for the answer first, offer one hint; if they still want it, run `answer ID skip`, which shows the key and brings the question back later. Don't work out an answer of your own. If they explained their reasoning, look at whether the reason was right too: a lucky guess is worth a sentence.
+2. Pass their choice to `answer` with the question's ID from its last line: `answer 3f9a1c-7e02d4 B`. Copy the ID whole: it keeps two chats and two sets apart. If the script says that it isn't the open question, run `next` and show that one. If they give up or ask for the answer first, offer one hint; if they still want it, run `answer ID skip`, which shows the key and brings the question back later. Don't work out an answer of your own. If they explained their reasoning, look at whether the reason was right too: a lucky guess is worth a sentence.
 3. Tell them right or wrong, the correct letter, and why in two or three sentences of your own based on the printed explanation. When they were wrong, say what made their option tempting and what rules it out. That is the part they will remember.
 4. Run `next`. After the last question run `finish` and show the summary.
 

@@ -195,9 +195,11 @@ def check_state(state):
         asked, answers = s.get("questions"), s.get("answers")
         need(isinstance(asked, list) and asked and all(isinstance(q, str) for q in asked) and len(set(asked)) == len(asked),
              "the open set's questions")
-        options = {q["id"]: len(q["options"]) for q in load("questions", s["exam"])["questions"]}
+        by_id = {q["id"]: q for q in load("questions", s["exam"])["questions"]}
+        same = all(q in by_id for q in asked) and edition(by_id, asked) == s["edition"]  # if not, `current` stops the set
+        options = {q: len(by_id[q]["options"]) if same else len(LETTERS) for q in asked}
         need(isinstance(answers, list) and len(answers) <= len(asked) and all(
-            isinstance(x, list) and all(number(i) and i < options.get(q, len(LETTERS)) for i in x) and x == sorted(set(x))
+            isinstance(x, list) and all(number(i) and i < options[q] for i in x) and x == sorted(set(x))
             for q, x in zip(asked, answers)), "the open set's answers")
     return state
 
@@ -437,7 +439,7 @@ def cmd_start(a):
         return
     by_id = {q["id"]: q for q in bank["questions"]}
     state["set"] = {"exam": exam, "mode": a.mode, "questions": asked, "answers": [], "started": int(time.time()),
-                    "code": os.urandom(1).hex(), "edition": edition(by_id, asked)}
+                    "code": os.urandom(3).hex(), "edition": edition(by_id, asked)}
     write_state(state)
     where()
     show_question(state["set"], bank, by_id, topics)
