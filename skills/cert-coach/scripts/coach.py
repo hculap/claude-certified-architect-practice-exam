@@ -20,11 +20,12 @@ Progress is one JSON file, ~/.cert-coach/progress.json. Where that folder can't 
 Python 3.8+, standard library only.
 """
 import argparse
+import errno
+import hashlib
 import json
 import os
 import random
 import re
-import shutil
 import sys
 import tempfile
 import time
@@ -37,7 +38,7 @@ HOME = None                       # set by open_home() before a command touches 
 LETTERS = "ABCDEFGH"
 GAPS = (1, 3, 7, 16, 35)          # days until a question comes back, by how many times in a row it went right
 MODES = ("diagnostic", "practice", "review", "mock")
-MIN_FOR_LINE = 5                  # questions really answered in a set before the summary names the program
+MIN_FOR_LINE = 5                  # questions really answered, in a set seen through, before the summary names the program
 MADE_BY = ("Cert Coach is free and unofficial. Szymon Paluch also runs the Certified AI Consultant Program, a paid membership with "
            "selection for people who want to sit the Claude exams without a partner employer (exam fees are separate): "
            "https://szymonpaluch.com/go/coach")
@@ -93,45 +94,57 @@ def open_home():
     HOME = next((c for c in choices if writable(c)), None)
     if HOME is None:
         fail(f"can't write to {' or '.join(map(str, choices))}. Set CERT_COACH_HOME to a folder this agent may write to")
-    if HOME == local and local != usual:
-        if not (local / ".gitignore").exists():
-            (local / ".gitignore").write_text("*\n", encoding="utf-8")
-        if not (local / "progress.json").exists() and (usual / "progress.json").exists():
-            shutil.copyfile(usual / "progress.json", local / "progress.json")
+
+
+def in_project():
+    return not os.environ.get("CERT_COACH_HOME") and HOME != Path.home() / ".cert-coach"
+
+
+def set_up_project():
+    """First use of the project's own folder: keep it out of git and start from the usual progress. Call it under the lock."""
+    if not in_project():
+        return
+    if not (HOME / ".gitignore").exists():
+        save(HOME / ".gitignore", b"*\n")
+    usual = Path.home() / ".cert-coach" / "progress.json"
+    if not (HOME / "progress.json").exists() and usual.exists():
+        save(HOME / "progress.json", usual.read_bytes())
 
 
 def where():
-    if not os.environ.get("CERT_COACH_HOME") and HOME != Path.home() / ".cert-coach":
-        print(f"[Progress is kept in {HOME}, because ~/.cert-coach can't be written from here. Run the coach from this folder next time.]\n")
+    if in_project():
+        print(f"[Progress is kept in {HOME}, not in ~/.cert-coach. Run the coach from this folder next time too.]\n")
 
 
 @contextmanager
 def locked():
-    """One command at a time: two chats may share the progress."""
+    """One command at a time: two chats may share the progress. Without a lock nothing is read or written."""
     with open(HOME / "lock", "a+", encoding="utf-8") as f:
         if os.name == "nt":
             import msvcrt
-            for _ in range(40):
-                try:
-                    f.seek(0)
-                    msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-                    break
-                except OSError:
-                    time.sleep(0.25)
-            else:
-                fail("another coach command is still running. Try again")
-            try:
-                yield
-            finally:
+
+            def lock(kind=msvcrt.LK_NBLCK):
                 f.seek(0)
-                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+                msvcrt.locking(f.fileno(), kind, 1)
         else:
             import fcntl
+
+            def lock(kind=fcntl.LOCK_EX | fcntl.LOCK_NB):
+                fcntl.flock(f, kind)
+        for left in range(60, -1, -1):
             try:
-                fcntl.flock(f, fcntl.LOCK_EX)
-            except OSError:
-                pass  # a file system without locks: go on, one chat at a time is the usual case
+                lock()
+                break
+            except OSError as error:
+                if error.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                    fail(f"{HOME} doesn't support file locks ({error}). Set CERT_COACH_HOME to a folder on a local disk")
+                if not left:
+                    fail("another coach command is still running. Nothing was recorded. Try again")
+                time.sleep(0.25)
+        try:
             yield
+        finally:
+            lock(msvcrt.LK_UNLCK if os.name == "nt" else fcntl.LOCK_UN)
 
 
 def read_state():
@@ -170,30 +183,41 @@ def check_state(state):
         need(p.get("exam_date") is None or day(p["exam_date"]), f"{exam}, exam date")
         for q, a in p["answers"].items():
             need(isinstance(a, dict) and all(number(a.get(k)) for k in ("seen", "right", "streak"))
-                 and isinstance(a.get("last"), bool) and day(a.get("due")), f"{exam}, question {q}")
+                 and isinstance(a.get("last"), bool) and day(a.get("due"))
+                 and a["streak"] <= a["right"] <= a["seen"] > 0 and a["last"] == (a["streak"] > 0), f"{exam}, question {q}")
         for x in p["sets"]:
             need(isinstance(x, dict) and day(x.get("on")) and x.get("mode") in MODES and number(x.get("right"))
-                 and number(x.get("of")), f"{exam}, finished sets")
+                 and number(x.get("of")) and x["right"] <= x["of"] > 0, f"{exam}, finished sets")
     s = state.setdefault("set", None)
     if s is not None:
-        need(isinstance(s, dict) and s.get("exam") in known and s.get("mode") in MODES and number(s.get("started")), "the open set")
+        need(isinstance(s, dict) and s.get("exam") in known and s.get("mode") in MODES and number(s.get("started"))
+             and all(isinstance(s.get(k), str) for k in ("code", "edition")), "the open set")
         asked, answers = s.get("questions"), s.get("answers")
-        need(isinstance(asked, list) and asked and all(isinstance(q, str) for q in asked) and isinstance(answers, list)
-             and len(answers) <= len(asked) and all(isinstance(x, list) and all(number(i) for i in x) for x in answers), "the open set")
+        need(isinstance(asked, list) and asked and all(isinstance(q, str) for q in asked) and len(set(asked)) == len(asked),
+             "the open set's questions")
+        options = {q["id"]: len(q["options"]) for q in load("questions", s["exam"])["questions"]}
+        need(isinstance(answers, list) and len(answers) <= len(asked) and all(
+            isinstance(x, list) and all(number(i) and i < options.get(q, len(LETTERS)) for i in x) and x == sorted(set(x))
+            for q, x in zip(asked, answers)), "the open set's answers")
     return state
 
 
-def write_state(state):
+def save(path, raw):
+    """Write a file of the progress folder whole or not at all, readable by its owner only."""
     fd, tmp = tempfile.mkstemp(dir=str(HOME), suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, HOME / "progress.json")
+    with os.fdopen(fd, "wb") as f:
+        f.write(raw)
+    os.replace(tmp, path)
+
+
+def write_state(state):
+    save(HOME / "progress.json", json.dumps(state, ensure_ascii=False, indent=1).encode("utf-8"))
 
 
 def back_up():
     if (HOME / "progress.json").exists():
         copy = HOME / f"progress-{datetime.now():%Y%m%d-%H%M%S-%f}.bak.json"
-        shutil.copyfile(HOME / "progress.json", copy)
+        save(copy, (HOME / "progress.json").read_bytes())
         print(f"The progress so far is kept in {copy}")
 
 
@@ -290,14 +314,21 @@ def pick(bank, topics, progress, mode, count, domain, rng):
 
 # ---- printing ---------------------------------------------------------------------------------
 
+def edition(by_id, asked):
+    """Changes when an update of the skill touches one of these questions: a letter may then mean another option."""
+    text = json.dumps([[by_id[i][k] for k in ("stem", "options", "answer")] for i in asked], ensure_ascii=False)
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:8]
+
+
 def current(state):
     s = state["set"]
     if not s:
         fail("no set is running. Begin with: coach.py start EXAM")
     bank = load("questions", s["exam"])
     by_id = {q["id"]: q for q in bank["questions"]}
-    if not all(q in by_id for q in s["questions"]):
-        fail("the open set has questions that were replaced in this version. Begin a new one with: coach.py start EXAM --discard")
+    if not all(q in by_id for q in s["questions"]) or edition(by_id, s["questions"]) != s["edition"]:
+        fail("this version of the skill changed questions of the open set, so it can't go on. "
+             "Begin a new one with: coach.py start EXAM --discard")
     return s, bank, by_id
 
 
@@ -323,7 +354,7 @@ def show_question(s, bank, by_id, topics=None):
         print(f"{letter}) {option}")
     if len(q["answer"]) > 1:
         print(f"\nSelect {len(q['answer'])}. It counts only when every pick is right.")
-    print(f"\n[Show this to the user and wait for their answer. Then: coach.py answer {q['id']} <letters>]")
+    print(f"\n[Show this to the user and wait for their answer. Then: coach.py answer {q['id']}-{s['code']} <letters>]")
 
 
 def percent(right, seen):
@@ -399,12 +430,17 @@ def cmd_start(a):
     rng = random.Random(a.seed)
     asked = pick(bank, topics, exam_state(state, exam), a.mode, a.count or 10, a.domain, rng)
     if not asked:
+        if state["set"]:
+            state["set"] = None
+            write_state(state)
         print("Nothing to review: no question is due and none was answered wrong.")
         return
-    state["set"] = {"exam": exam, "mode": a.mode, "questions": asked, "answers": [], "started": int(time.time())}
+    by_id = {q["id"]: q for q in bank["questions"]}
+    state["set"] = {"exam": exam, "mode": a.mode, "questions": asked, "answers": [], "started": int(time.time()),
+                    "code": os.urandom(1).hex(), "edition": edition(by_id, asked)}
     write_state(state)
     where()
-    show_question(state["set"], bank, {q["id"]: q for q in bank["questions"]}, topics)
+    show_question(state["set"], bank, by_id, topics)
 
 
 def cmd_next(a):
@@ -414,10 +450,12 @@ def cmd_next(a):
 def cmd_answer(a):
     state = read_state()
     s, bank, by_id = current(state)
-    qid, given = a.answer[0].lower(), a.answer[1:]
+    (qid, _, code), given = a.answer[0].lower().partition("-"), a.answer[1:]
     asked = s["questions"]
-    if qid not in by_id or not given:
+    if qid not in by_id or not code or not given:
         fail("say which question: coach.py answer ID LETTERS. The ID is in the last line of the question. Nothing was recorded")
+    if code != s["code"]:
+        fail("that question was asked in another set. Nothing was recorded. See the open one with: coach.py next")
     if len(s["answers"]) == len(asked) or qid != asked[len(s["answers"])]:
         fail(f"{qid} is " + ("already answered" if qid in asked[:len(s["answers"])] else "not the open question") +
              ". Nothing was recorded. See where the set is with: coach.py next")
@@ -502,7 +540,7 @@ def cmd_finish(a):
     _, verdict = readiness(topics, domain_stats(bank, progress))
     print(f"\nReadiness: {verdict}. This is a study estimate, not Anthropic's scoring.")
     print(f"Full timed mock in the browser: {bank['mock']}?utm_source=cert-coach&utm_medium=summary")
-    if sum(1 for _, picked, _ in done if picked) >= MIN_FOR_LINE and not state.get("quiet") and state.get("line_on") != today().isoformat():
+    if len(done) == len(s["questions"]) and sum(1 for _, picked, _ in done if picked) >= MIN_FOR_LINE and not state.get("quiet") and state.get("line_on") != today().isoformat():
         print(f"\n{MADE_BY}")
         state["line_on"] = today().isoformat()
     state["set"] = None
@@ -513,7 +551,7 @@ def cmd_status(a):
     state = read_state()
     exams = [exam_id(a.exam)] if a.exam else [e for e, p in state["exams"].items() if p["answers"] or p.get("exam_date")]
     where()
-    if not exams:
+    if not exams and not state["set"]:
         print("No progress yet. Begin with: coach.py start EXAM --mode diagnostic")
     for exam in exams:
         bank, topics = load("questions", exam), load("topics", exam)
@@ -591,7 +629,7 @@ def cmd_export(a):
 
 
 def cmd_import(a):
-    state = check_state(parse(sys.stdin.buffer.read() if a.file == "-" else Path(a.file).read_bytes(), "the file"))
+    state = check_state(parse(a.raw, "the file"))
     if not a.yes and read_state()["exams"]:
         fail("there is progress here already. Add --yes to replace it")
     back_up()
@@ -649,8 +687,11 @@ def main():
     try:
         if a.run in (cmd_exams, cmd_study):
             return a.run(a)
+        if a.run is cmd_import:  # before the lock: a pipe may take its time
+            a.raw = sys.stdin.buffer.read() if a.file == "-" else Path(a.file).read_bytes()
         open_home()
         with locked():
+            set_up_project()
             a.run(a)
     except OSError as error:
         fail(error)
