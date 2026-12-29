@@ -10,6 +10,7 @@
  "minutes": 120,
  "questions": [
   {
+   "id": "b66692",
    "n": 1,
    "domain": 8,
    "task": "8.1",
@@ -32,6 +33,7 @@
    ]
   },
   {
+   "id": "5a318b",
    "n": 2,
    "domain": 1,
    "task": "1.1",
@@ -54,6 +56,7 @@
    ]
   },
   {
+   "id": "c9031d",
    "n": 3,
    "domain": 6,
    "task": "6.3",
@@ -68,12 +71,13 @@
    "answer": [
     0
    ],
-   "explanation": "A is right: a required string forces the constrained output to contain some string, so when an invoice has no PO number Claude has to produce a placeholder or an invented value. Structured outputs support `null` and type arrays such as `[\"string\", \"null\"]`, which give \"not stated\" a value that code can test. B uses `minLength`, which structured outputs do not support (the request fails with a 400 error), and it would only push the model toward longer invented values. C makes fabricated numbers look valid. D is worse: with no PO on the invoice, the model must pick a real but unrelated one, the exact wrong-match failure.",
+   "explanation": "A is right: a required string forces the constrained output to contain some string, so when an invoice has no PO number Claude has to produce a placeholder or an invented value. Structured outputs support `null` and type arrays such as `[\"string\", \"null\"]`, which give \"not stated\" a value that code can test. B uses `minLength`, which the API accepts but does not enforce, so the placeholders would still come through; an enforced minimum would only push the model toward longer invented values. C makes fabricated numbers look valid. D is worse: with no PO on the invoice, the model must pick a real but unrelated one, the exact wrong-match failure.",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
    ]
   },
   {
+   "id": "160dca",
    "n": 4,
    "domain": 2,
    "task": "2.2",
@@ -95,6 +99,7 @@
    ]
   },
   {
+   "id": "e6dc27",
    "n": 5,
    "domain": 6,
    "task": "6.2",
@@ -115,6 +120,7 @@
    ]
   },
   {
+   "id": "72732e",
    "n": 6,
    "domain": 4,
    "task": "4.1",
@@ -135,6 +141,7 @@
    ]
   },
   {
+   "id": "16c816",
    "n": 7,
    "domain": 8,
    "task": "8.3",
@@ -158,6 +165,7 @@
    ]
   },
   {
+   "id": "8ddaa7",
    "n": 8,
    "domain": 6,
    "task": "6.4",
@@ -179,6 +187,7 @@
    ]
   },
   {
+   "id": "2d8c84",
    "n": 9,
    "domain": 2,
    "task": "2.2",
@@ -200,6 +209,7 @@
    ]
   },
   {
+   "id": "c043c3",
    "n": 10,
    "domain": 6,
    "task": "6.2",
@@ -220,6 +230,7 @@
    ]
   },
   {
+   "id": "b738e3",
    "n": 11,
    "domain": 3,
    "task": "3.2",
@@ -240,6 +251,7 @@
    ]
   },
   {
+   "id": "175499",
    "n": 12,
    "domain": 1,
    "task": "1.3",
@@ -260,27 +272,29 @@
    ]
   },
   {
+   "id": "f7e63f",
    "n": 13,
    "domain": 3,
    "task": "3.1",
    "scenario": "Assertion-library migration",
-   "stem": "A team must migrate 1,400 test files from one assertion library to another with Claude Code. The job will run unattended overnight on a build machine, each file's change must be reviewable and revertible on its own, and the job must not be able to do anything except edit files and commit. Which approach matches Claude Code's guidance for large migrations?",
+   "stem": "A team must migrate 1,400 test files from one assertion library to another with Claude Code. The job will run unattended overnight on a build machine, each file's change must be reviewable and revertible on its own, and the job must not be able to change anything except by editing files and committing. Which approach matches Claude Code's guidance for large migrations?",
    "options": [
     "Open one interactive session, ask it to migrate all 1,400 files in one go, and have a teammate approve the permission prompts overnight.",
-    "Have Claude list the files, trial the prompt on two or three, then loop `claude -p` per file with `--allowedTools \"Edit,Bash(git commit *)\"`.",
+    "Have Claude list the files, trial the prompt on two or three, then loop `claude -p` per file in `dontAsk` mode, pre-approving edits and commits.",
     "Loop `claude -p` over every file straight away with `--dangerously-skip-permissions`, so that no permission prompt can ever stall the overnight run.",
     "Concatenate all 1,400 files into a single Messages API request and apply the one combined diff that the response returns."
    ],
    "answer": [
     1
    ],
-   "explanation": "B is right: Claude Code's best practices for large migrations are to have Claude produce the task list, test and refine the prompt on two or three files, then fan out with one `claude -p` call per file, using `--allowedTools` to limit what an unattended run can do. A commit per file keeps each change reviewable and revertible. A pushes 1,400 files through one context window and needs a person awake all night. C removes every permission check from an unattended run and skips the trial, so a flawed prompt is repeated 1,400 times. D produces one huge, unreviewable change that can exceed what a single response can return.",
+   "explanation": "B is right: Claude Code's best practices for a scripted migration are to try the prompt on a few files first, fix it, then run one `claude -p` call per file, using `--allowedTools` to pre-approve the edits and commits and `--permission-mode dontAsk` to refuse most other calls that would have prompted. A commit per file keeps each change reviewable and revertible. A pushes 1,400 files through one context window and needs a person awake all night. C removes every permission check from an unattended run and skips the trial, so a flawed prompt is repeated 1,400 times. D produces one huge, unreviewable change that can exceed what a single response can return.",
    "sources": [
     "https://code.claude.com/docs/en/best-practices",
     "https://code.claude.com/docs/en/headless"
    ]
   },
   {
+   "id": "a63706",
    "n": 14,
    "domain": 8,
    "task": "8.3",
@@ -302,6 +316,7 @@
    ]
   },
   {
+   "id": "2d01be",
    "n": 15,
    "domain": 4,
    "task": "4.2",
@@ -324,6 +339,7 @@
    ]
   },
   {
+   "id": "670225",
    "n": 16,
    "domain": 5,
    "task": "5.1",
@@ -338,14 +354,15 @@
    "answer": [
     1
    ],
-   "explanation": "B is right: Claude's output varies between runs, and the disagreements sit on answers the rubric does not clearly separate, so the issued score should be the record that appeals review, and the vague levels are what to fix. A fails because Claude Opus 5.5 rejects a non-default `temperature`, `top_p` or `top_k` with a 400 error, and Anthropic notes that `temperature` 0 never guaranteed identical outputs on earlier models either. C fails because every Claude model ID is already a pinned snapshot, so the model did not change between the two runs. D builds an upward bias into appeals and leaves the borderline answers as unclear as before.",
+   "explanation": "B is right: Claude's output varies between runs, and the disagreements sit on answers the rubric does not clearly separate, so the issued score should be the record that appeals review, and the vague levels are what to fix. A fails because Claude Opus 5.5 rejects a non-default `temperature`, `top_p` or `top_k` with a 400 error, API version `2026-10-21` removes these parameters for every model, and Anthropic notes that `temperature` 0 never guaranteed identical outputs on earlier models either. C fails because every Claude model ID is already a pinned snapshot, so the model did not change between the two runs. D builds an upward bias into appeals and leaves the borderline answers as unclear as before.",
    "sources": [
-    "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide",
+    "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration",
     "https://platform.claude.com/docs/en/about-claude/model-deprecations",
     "https://platform.claude.com/docs/en/models/overview"
    ]
   },
   {
+   "id": "11f4a1",
    "n": 17,
    "domain": 7,
    "task": "7.1",
@@ -367,6 +384,7 @@
    ]
   },
   {
+   "id": "4f619a",
    "n": 18,
    "domain": 1,
    "task": "1.2",
@@ -388,6 +406,7 @@
    ]
   },
   {
+   "id": "3658f4",
    "n": 19,
    "domain": 2,
    "task": "2.3",
@@ -412,6 +431,7 @@
    ]
   },
   {
+   "id": "b90214",
    "n": 20,
    "domain": 4,
    "task": "4.1",
@@ -435,6 +455,7 @@
    ]
   },
   {
+   "id": "4e6c43",
    "n": 21,
    "domain": 5,
    "task": "5.1",
@@ -449,14 +470,15 @@
    "answer": [
     2
    ],
-   "explanation": "C is right: effort is the soft control over how many tokens Claude spends on thinking, text and tool calls, the docs list `low` for simple tasks such as subagents, and each request carries its own level, so the orchestrator is untouched. A fails because `max_tokens` is a hard cap covering thinking plus text, so it truncates responses (`stop_reason: \"max_tokens\"`) instead of scaling the work down. B fails because Claude Opus 5.5 always runs adaptive thinking and rejects `\"disabled\"` with a 400 error. D fails because Claude Opus 5.5 rejects a non-default `temperature` with a 400 error, and sampling settings do not control token spend anyway.",
+   "explanation": "C is right: effort is the soft control over how many tokens Claude spends on thinking, text and tool calls, the docs list `low` for simple tasks such as subagents, and each request carries its own level, so the orchestrator is untouched. A fails because `max_tokens` is a hard cap covering thinking plus text, so it truncates responses (`stop_reason: \"max_tokens\"`) instead of scaling the work down. B fails because Claude Opus 5.5 always runs adaptive thinking and rejects `\"disabled\"` with a 400 error. D fails because Claude Opus 5.5 rejects a non-default `temperature` with a 400 error (API version `2026-10-21` removes the parameter for every model), and sampling settings do not control token spend anyway.",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/effort",
     "https://platform.claude.com/docs/en/build-with-claude/thinking",
-    "https://platform.claude.com/docs/en/models/opus-5-5/migration-guide"
+    "https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration"
    ]
   },
   {
+   "id": "18e6e5",
    "n": 22,
    "domain": 8,
    "task": "8.1",
@@ -478,6 +500,7 @@
    ]
   },
   {
+   "id": "88fefc",
    "n": 23,
    "domain": 2,
    "task": "2.4",
@@ -499,6 +522,7 @@
    ]
   },
   {
+   "id": "170aba",
    "n": 24,
    "domain": 1,
    "task": "1.2",
@@ -521,6 +545,7 @@
    ]
   },
   {
+   "id": "4deb14",
    "n": 25,
    "domain": 5,
    "task": "5.3",
@@ -542,6 +567,7 @@
    ]
   },
   {
+   "id": "76da1d",
    "n": 26,
    "domain": 8,
    "task": "8.1",
@@ -563,6 +589,7 @@
    ]
   },
   {
+   "id": "744b5d",
    "n": 27,
    "domain": 5,
    "task": "5.2",
@@ -585,6 +612,7 @@
    ]
   },
   {
+   "id": "cd9509",
    "n": 28,
    "domain": 1,
    "task": "1.2",
@@ -606,6 +634,7 @@
    ]
   },
   {
+   "id": "9c0b26",
    "n": 29,
    "domain": 4,
    "task": "4.2",
@@ -627,6 +656,7 @@
    ]
   },
   {
+   "id": "cd49a6",
    "n": 30,
    "domain": 5,
    "task": "5.2",
@@ -648,6 +678,7 @@
    ]
   },
   {
+   "id": "aebd8b",
    "n": 31,
    "domain": 1,
    "task": "1.2",
@@ -672,6 +703,7 @@
    ]
   },
   {
+   "id": "96180f",
    "n": 32,
    "domain": 5,
    "task": "5.1",
@@ -696,6 +728,7 @@
    ]
   },
   {
+   "id": "ead2fe",
    "n": 33,
    "domain": 7,
    "task": "7.2",
@@ -717,6 +750,7 @@
    ]
   },
   {
+   "id": "a05562",
    "n": 34,
    "domain": 2,
    "task": "2.1",
@@ -738,6 +772,7 @@
    ]
   },
   {
+   "id": "d691da",
    "n": 35,
    "domain": 3,
    "task": "3.2",
@@ -760,6 +795,7 @@
    ]
   },
   {
+   "id": "7d6feb",
    "n": 36,
    "domain": 1,
    "task": "1.3",
@@ -780,6 +816,7 @@
    ]
   },
   {
+   "id": "e978bc",
    "n": 37,
    "domain": 4,
    "task": "4.1",
@@ -800,6 +837,7 @@
    ]
   },
   {
+   "id": "46988c",
    "n": 38,
    "domain": 1,
    "task": "1.1",
@@ -820,6 +858,7 @@
    ]
   },
   {
+   "id": "00c807",
    "n": 39,
    "domain": 2,
    "task": "2.1",
@@ -843,6 +882,7 @@
    ]
   },
   {
+   "id": "1a54ea",
    "n": 40,
    "domain": 6,
    "task": "6.3",
@@ -866,6 +906,7 @@
    ]
   },
   {
+   "id": "272daa",
    "n": 41,
    "domain": 7,
    "task": "7.3",
@@ -886,6 +927,7 @@
    ]
   },
   {
+   "id": "8af92a",
    "n": 42,
    "domain": 1,
    "task": "1.1",
@@ -908,6 +950,7 @@
    ]
   },
   {
+   "id": "02891c",
    "n": 43,
    "domain": 3,
    "task": "3.2",
@@ -930,6 +973,7 @@
    ]
   },
   {
+   "id": "48c555",
    "n": 44,
    "domain": 1,
    "task": "1.3",
@@ -953,6 +997,7 @@
    ]
   },
   {
+   "id": "c45341",
    "n": 45,
    "domain": 2,
    "task": "2.2",
@@ -967,7 +1012,7 @@
    "answer": [
     2
    ],
-   "explanation": "C is right: the Messages API is stateless and accepts earlier turns that never came from Claude, so whoever builds the `messages` array decides what the model believes was said. Keeping history on the server and accepting only new user text takes that control from the client, and students can still resume on any device. A still forwards the edited history, forged assistant turn included. B fails the resume requirement, because a thread expires 5 minutes after its last request and is deleted within an hour, and whatever the client posts is still forwarded. D also still forwards the edited history, which the requirement forbids, so the forged turns keep shaping what the model believes it already said.",
+   "explanation": "C is right: the Messages API is stateless and accepts earlier turns that never came from Claude, so whoever builds the `messages` array decides what the model believes was said. Keeping history on the server and accepting only new user text takes that control from the client, and students can still resume on any device. A still forwards the edited history, forged assistant turn included. B fails the resume requirement, because a thread is expected to expire 5 minutes after the last stored response and is deleted no more than an hour after its last use, and whatever the client posts is still forwarded. D also still forwards the edited history, which the requirement forbids, so the forged turns keep shaping what the model believes it already said.",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
     "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages",
@@ -975,6 +1020,7 @@
    ]
   },
   {
+   "id": "43fbb5",
    "n": 46,
    "domain": 6,
    "task": "6.4",
@@ -997,6 +1043,7 @@
    ]
   },
   {
+   "id": "b1a32d",
    "n": 47,
    "domain": 2,
    "task": "2.4",
@@ -1018,6 +1065,7 @@
    ]
   },
   {
+   "id": "914968",
    "n": 48,
    "domain": 1,
    "task": "1.1",
@@ -1039,6 +1087,7 @@
    ]
   },
   {
+   "id": "275917",
    "n": 49,
    "domain": 6,
    "task": "6.2",
@@ -1060,6 +1109,7 @@
    ]
   },
   {
+   "id": "3a1921",
    "n": 50,
    "domain": 4,
    "task": "4.2",
@@ -1080,6 +1130,7 @@
    ]
   },
   {
+   "id": "765f2f",
    "n": 51,
    "domain": 5,
    "task": "5.3",
@@ -1100,6 +1151,7 @@
    ]
   },
   {
+   "id": "c54820",
    "n": 52,
    "domain": 3,
    "task": "3.1",
@@ -1121,6 +1173,7 @@
    ]
   },
   {
+   "id": "05bcad",
    "n": 53,
    "domain": 6,
    "task": "6.1",
@@ -1143,6 +1196,7 @@
    ]
   },
   {
+   "id": "03c85a",
    "n": 54,
    "domain": 2,
    "task": "2.1",
@@ -1164,6 +1218,7 @@
    ]
   },
   {
+   "id": "373d83",
    "n": 55,
    "domain": 1,
    "task": "1.3",
@@ -1187,6 +1242,7 @@
    ]
   },
   {
+   "id": "1dad14",
    "n": 56,
    "domain": 8,
    "task": "8.2",
@@ -1208,6 +1264,7 @@
    ]
   },
   {
+   "id": "ba1f73",
    "n": 57,
    "domain": 2,
    "task": "2.4",
@@ -1229,6 +1286,7 @@
    ]
   },
   {
+   "id": "d191f7",
    "n": 58,
    "domain": 7,
    "task": "7.2",
@@ -1249,6 +1307,7 @@
    ]
   },
   {
+   "id": "62bfa8",
    "n": 59,
    "domain": 8,
    "task": "8.2",
@@ -1271,6 +1330,7 @@
    ]
   },
   {
+   "id": "d4b64a",
    "n": 60,
    "domain": 7,
    "task": "7.1",
@@ -1292,6 +1352,7 @@
    ]
   },
   {
+   "id": "8ddab0",
    "n": 61,
    "domain": 2,
    "task": "2.2",
@@ -1306,13 +1367,15 @@
    "answer": [
     2
    ],
-   "explanation": "C is right: claude.ai and the Claude mobile apps send a system prompt that gives Claude up-to-date information such as the current date, and Anthropic states that these system prompts do not apply to the Claude API. An API call sees only what the request contains, so the application must supply the date and the user's timezone itself. A fails on most current models, which reject a non-default `temperature` with a 400 error, and sampling has nothing to do with knowing today's date. B confuses API versioning with context; the header selects the API version, not facts. D gives Claude more reasoning but no new information, so it still cannot know today's date.",
+   "explanation": "C is right: claude.ai and the Claude mobile apps send a system prompt that includes the current date, and Anthropic states that these system prompts do not apply to the Claude API. An API call sees only what the request contains, so the application must supply the date and the user's timezone itself. A fails on most current models, which reject a non-default `temperature` with a 400 error, and on every model from API version `2026-10-21`, which removes the parameter; sampling has nothing to do with knowing today's date. B confuses API versioning with context; the header selects the API version, not facts. D gives Claude more reasoning but no new information, so it still cannot know today's date.",
    "sources": [
     "https://platform.claude.com/docs/en/release-notes/system-prompts",
-    "https://platform.claude.com/docs/en/build-with-claude/thinking"
+    "https://platform.claude.com/docs/en/build-with-claude/thinking",
+    "https://platform.claude.com/docs/en/api/versioning"
    ]
   },
   {
+   "id": "4027e5",
    "n": 62,
    "domain": 6,
    "task": "6.1",
@@ -1335,6 +1398,7 @@
    ]
   },
   {
+   "id": "75bd9d",
    "n": 63,
    "domain": 2,
    "task": "2.3",
@@ -1357,6 +1421,7 @@
    ]
   },
   {
+   "id": "356f21",
    "n": 64,
    "domain": 5,
    "task": "5.1",
@@ -1378,6 +1443,7 @@
    ]
   },
   {
+   "id": "8a0219",
    "n": 65,
    "domain": 4,
    "task": "4.1",
@@ -1399,6 +1465,7 @@
    ]
   },
   {
+   "id": "03157f",
    "n": 66,
    "domain": 2,
    "task": "2.3",
@@ -1420,6 +1487,7 @@
    ]
   },
   {
+   "id": "9dc5de",
    "n": 67,
    "domain": 6,
    "task": "6.1",
@@ -1440,6 +1508,7 @@
    ]
   },
   {
+   "id": "8a1a17",
    "n": 68,
    "domain": 3,
    "task": "3.1",
@@ -1462,6 +1531,7 @@
    ]
   },
   {
+   "id": "3b3382",
    "n": 69,
    "domain": 7,
    "task": "7.3",
@@ -1486,6 +1556,7 @@
    ]
   },
   {
+   "id": "46950f",
    "n": 70,
    "domain": 2,
    "task": "2.1",

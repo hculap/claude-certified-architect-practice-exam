@@ -17,25 +17,39 @@ def data(kind, exam):
     return json.loads((SKILL / "data" / kind / f"{exam}.json").read_text(encoding="utf-8"))
 
 
+def questions(exam):
+    return {q["id"]: q for q in data("questions", exam)["questions"]}
+
+
 class Coach:
     def __init__(self, day="2027-01-04"):
         self.home = tempfile.mkdtemp()
         self.day = day
+        self.env, self.cwd = {}, None
 
     def __call__(self, *args, ok=True, stdin=None):
         env = {**os.environ, "CERT_COACH_HOME": self.home, "CERT_COACH_TODAY": self.day}
-        r = subprocess.run([sys.executable, str(SKILL / "scripts" / "coach.py"), *map(str, args)],
-                           capture_output=True, text=True, encoding="utf-8", env=env, input=stdin)
-        assert (r.returncode == 0) == ok, r.stdout + r.stderr
-        return r.stdout if ok else r.stderr
+        env.update(self.env)
+        r = subprocess.run([sys.executable, str(SKILL / "scripts" / "coach.py"), *map(str, args)], cwd=self.cwd, env=env,
+                           capture_output=True, input=stdin.encode("utf-8") if isinstance(stdin, str) else stdin)
+        out, err = r.stdout.decode("utf-8"), r.stderr.decode("utf-8")
+        assert (r.returncode == 0) == ok and "Traceback" not in err, out + err
+        return out if ok else err
 
     @property
     def state(self):
         return json.loads((Path(self.home) / "progress.json").read_text(encoding="utf-8"))
 
-    def key(self, right=True):
+    @property
+    def open_id(self):
         s = self.state["set"]
-        q = {q["n"]: q for q in data("questions", s["exam"])["questions"]}[s["questions"][len(s["answers"])]]
+        return s["questions"][len(s["answers"])]
+
+    def answer(self, right=True, **kw):
+        return self("answer", self.open_id, self.key(right), **kw)
+
+    def key(self, right=True):
+        q = questions(self.state["set"]["exam"])[self.open_id]
         if right:
             return "".join(LETTERS[i] for i in q["answer"])
         wrong = [i for i in range(len(q["options"])) if i not in q["answer"]]
@@ -45,7 +59,7 @@ class Coach:
         self("start", *start)
         total = len(self.state["set"]["questions"])
         for i in range(total):
-            self("answer", self.key(right=i >= wrong))
+            self.answer(right=i >= wrong)
         return self("finish")
 
 
@@ -57,6 +71,7 @@ class DataTest(unittest.TestCase):
             tasks = {t["id"]: t for d in topics["domains"] for t in d["tasks"]}
             self.assertAlmostEqual(sum(d["weight"] for d in topics["domains"]), 100, places=3)
             self.assertEqual([q["n"] for q in bank["questions"]], list(range(1, len(bank["questions"]) + 1)))
+            self.assertEqual(len({q["id"] for q in bank["questions"]}), len(bank["questions"]))
             for q in bank["questions"]:
                 self.assertIn(q["task"], tasks)
                 self.assertTrue(q["answer"] and all(0 <= i < len(q["options"]) for i in q["answer"]))
@@ -72,7 +87,7 @@ class CoachTest(unittest.TestCase):
     def test_question_never_shows_its_key(self):
         c = Coach()
         out = c("start", "ccar-f", "--mode", "diagnostic") + c("next")
-        q = data("questions", "ccar-f")["questions"][c.state["set"]["questions"][0] - 1]
+        q = questions("ccar-f")[c.open_id]
         self.assertNotIn(q["explanation"][:40], out)
         self.assertNotIn("Correct", out)
 
@@ -80,9 +95,8 @@ class CoachTest(unittest.TestCase):
         def one(exam):
             c = Coach()
             c("start", exam, "--mode", "diagnostic")
-            by_n = {q["n"]: q["domain"] for q in data("questions", exam)["questions"]}
             asked = c.state["set"]["questions"]
-            return exam, len(set(asked)), {by_n[n] for n in asked}
+            return exam, len(set(asked)), {questions(exam)[i]["domain"] for i in asked}
         with ThreadPoolExecutor() as pool:
             for exam, count, domains in pool.map(one, EXAMS):
                 self.assertEqual(count, 10)
@@ -105,51 +119,104 @@ class CoachTest(unittest.TestCase):
         out = c.run("ccdv-f", "--count", 6, wrong=2)
         self.assertIn("4 of 6 right", out)
         self.assertIn("Topics to go over", out)
-        missed = {int(n) for n, a in c.state["exams"]["ccdv-f"]["answers"].items() if not a["last"]}
+        missed = {i for i, a in c.state["exams"]["ccdv-f"]["answers"].items() if not a["last"]}
         c.day = "2027-01-05"
         c("start", "ccdv-f", "--mode", "review")
         self.assertEqual(set(c.state["set"]["questions"]), missed)
 
+    def test_review_starts_with_what_was_missed(self):
+        c = Coach()
+        c.run("ccao-f", "--count", 12)
+        c.day = "2027-01-12"
+        c("start", "ccao-f", "--count", 1)
+        missed = c.open_id
+        c("answer", missed, "skip")
+        c("finish")
+        c.day = "2027-02-28"
+        c("start", "ccao-f", "--mode", "review", "--count", 5)
+        self.assertEqual(c.open_id, missed)
+
     def test_skip_shows_the_key_and_brings_the_question_back(self):
         c = Coach()
         c("start", "ccao-f")
-        n = c.state["set"]["questions"][0]
-        self.assertIn("Skipped, counted as missed. Correct: ", c("answer", "skip"))
-        self.assertEqual(c.state["set"]["answers"], [{"picked": [], "right": False}])
+        qid = c.open_id
+        self.assertIn("Skipped, counted as missed. Correct: ", c("answer", qid, "skip"))
+        self.assertEqual(c.state["set"]["answers"], [[]])
         c("finish")
         c.day = "2027-01-05"
         c("start", "ccao-f", "--mode", "review")
-        self.assertEqual(c.state["set"]["questions"], [n])
+        self.assertEqual(c.state["set"]["questions"], [qid])
 
     def test_mock_holds_back_until_the_end(self):
         c = Coach()
         c("start", "ccar-f", "--mode", "mock")
         self.assertEqual(len(c.state["set"]["questions"]), 60)
-        out = c("answer", c.key(right=False))
-        self.assertIn("Recorded", out)
-        self.assertNotIn("Wrong", out)
-        self.assertIn("59 not answered", c("finish"))
+        q = questions("ccar-f")[c.open_id]
+        told = c.answer(right=False) + c("status") + c("status", "ccar-f") + c("next")
+        for word in ("Right", "Wrong", "Correct:", q["explanation"][:40]):
+            self.assertNotIn(word, told)
+        self.assertEqual(json.loads(c("export"))["exams"]["ccar-f"]["answers"], {})
+        self.assertEqual(json.loads(c("export"))["set"]["answers"], [[LETTERS.index(x) for x in self.wrong(q)]])
+        out = c("finish")
+        self.assertIn("59 not answered", out)
+        self.assertIn(q["explanation"], out)
+        self.assertFalse(c.state["exams"]["ccar-f"]["answers"][q["id"]]["last"])
+
+    @staticmethod
+    def wrong(q):
+        return LETTERS[next(i for i in range(len(q["options"])) if i not in q["answer"])]
+
+    def test_an_abandoned_set_does_not_advertise(self):
+        c = Coach()
+        c("start", "ccar-f", "--mode", "mock")
+        for _ in range(6):
+            c("answer", c.open_id, "skip")
+        self.assertNotIn("go/coach", c("finish"))
+
+    def test_an_answer_only_counts_for_the_open_question(self):
+        c = Coach()
+        c("start", "ccar-f", "--count", 3)
+        first = c.open_id
+        self.assertIn("ID LETTERS", c("answer", "B", ok=False))
+        c.answer()
+        self.assertIn("already answered", c("answer", first, "A", ok=False))
+        self.assertIn("is open", c("start", "ccdv-f", ok=False))
+        old = c.open_id
+        c("start", "ccdv-f", "--discard")
+        self.assertIn("say which question", c("answer", old, "A", ok=False))
+        self.assertEqual(c.state["set"]["answers"], [])
+
+    def test_two_chats_do_not_lose_each_others_progress(self):
+        c = Coach()
+        c("start", "ccar-f", "--count", 8)
+        for i in range(8):
+            with ThreadPoolExecutor() as pool:
+                jobs = [pool.submit(c.answer), pool.submit(c, "plan", "ccdv-f", "--date", f"2027-02-{i + 1:02d}"), pool.submit(c, "quiet")]
+                for job in jobs:
+                    job.result()
+            self.assertEqual(len(c.state["set"]["answers"]), i + 1)
+            self.assertEqual(c.state["exams"]["ccdv-f"]["exam_date"], f"2027-02-{i + 1:02d}")
 
     def test_multiple_response_needs_every_pick(self):
         c = Coach()
         q = next(q for q in data("questions", "ccdv-p")["questions"] if len(q["answer"]) > 1)
         c("start", "ccdv-p", "--mode", "mock", "--domain", q["domain"])
         state = c.state
-        state["set"].update(mode="practice", questions=[q["n"]])
+        state["set"].update(mode="practice", questions=[q["id"]])
         (Path(c.home) / "progress.json").write_text(json.dumps(state), encoding="utf-8")
         self.assertIn(f"Select {len(q['answer'])}", c("next"))
-        self.assertIn("Nothing was recorded", c("answer", "A", ok=False))
-        self.assertTrue(c("answer", ",".join(LETTERS[i] for i in q["answer"])).startswith("Right"))
+        self.assertIn("Nothing was recorded", c("answer", q["id"], "A", ok=False))
+        self.assertTrue(c("answer", q["id"], ",".join(LETTERS[i] for i in q["answer"])).startswith("Right"))
 
     def test_bad_input_is_refused(self):
         c = Coach()
         for args in (["start", "cca"], ["start", "ccar-f", "--domain", 9], ["start", "ccar-f", "--count", 0], ["next"],
                      ["plan", "ccar-f", "--date", "2020-01-01"], ["plan", "ccar-f", "--date", "soon"], ["reset", "ccar-f"],
-                     ["study", "ccar-f", "--task", "9.9"], ["import", "-"]):
+                     ["study", "ccar-f", "--task", "9.9"], ["study", "ccar-f", "--task", "MCP"], ["import", "-"]):
             c(*args, ok=False, stdin="[]")
         c("start", "ccar-f", "--count", 3)
-        c("answer", "Z", ok=False)
-        c("answer", c.key())
+        c("answer", c.open_id, "Z", ok=False)
+        c.answer()
         self.assertIn("is open", c("start", "ccar-f", ok=False))
         c("start", "ccar-f", "--count", 3, "--discard")
 
@@ -176,6 +243,83 @@ class CoachTest(unittest.TestCase):
         b("import", "-", stdin=a("export"))
         self.assertEqual(b.state["exams"], a.state["exams"])
         b("import", "-", ok=False, stdin=a("export"))
+
+    def test_a_bad_import_never_replaces_progress(self):
+        c = Coach()
+        c.run("ccar-f", "--count", 3)
+        good = c.state
+        whole = json.loads(c("export"))
+        qid = next(iter(whole["exams"]["ccar-f"]["answers"]))
+
+        def spoil(change):
+            state = json.loads(json.dumps(whole))
+            change(state)
+            return json.dumps(state)
+        for bad in ('{"version":1,"exams":{"ccar-f":{}}}', '{"version":2,"exams":{}}', "not json", "[]",
+                    spoil(lambda s: s["exams"].update(cca=s["exams"]["ccar-f"])),
+                    spoil(lambda s: s["exams"]["ccar-f"]["answers"][qid].update(due="soon")),
+                    spoil(lambda s: s["exams"]["ccar-f"]["answers"][qid].pop("last")),
+                    spoil(lambda s: s["exams"]["ccar-f"].update(exam_date="2027-13-01")),
+                    spoil(lambda s: s.update(set={"exam": "ccar-f", "mode": "mock", "questions": [], "answers": [], "started": 1}))):
+            c("import", "-", "--yes", ok=False, stdin=bad)
+            self.assertEqual(c.state, good)
+        c("import", "-", "--yes", stdin='{"version":1,"exams":{}}')
+        kept = list(Path(c.home).glob("progress-*.bak.json"))
+        self.assertEqual([json.loads(p.read_text(encoding="utf-8")) for p in kept], [good])
+        c("import", kept[0])
+        self.assertEqual(c.state, good)
+
+    def test_exports_saved_by_powershell_can_be_read(self):
+        a = Coach()
+        a.run("ccao-f", "--count", 2)
+        for encoding in ("utf-8", "utf-8-sig", "utf-16"):
+            b = Coach()
+            b("import", "-", stdin=a("export").encode(encoding))
+            self.assertEqual(b.state["exams"], a.state["exams"])
+        file = Path(a.home) / "mine.json"
+        a("export", file)
+        self.assertEqual(json.loads(file.read_text(encoding="utf-8")), a.state)
+
+    def test_a_folder_that_cannot_be_written(self):
+        c = Coach()
+        blocked = Path(c.home) / "file"
+        blocked.write_text("", encoding="utf-8")  # a file where the home folder should be: no folder can be made in it
+        project = tempfile.mkdtemp()
+        c.env, c.cwd = {"CERT_COACH_HOME": "", "HOME": str(blocked), "USERPROFILE": str(blocked)}, project
+        self.assertIn("Progress is kept in", c("start", "ccao-f"))
+        c.home = str(Path(project) / ".cert-coach")
+        c.answer()
+        self.assertEqual((Path(c.home) / ".gitignore").read_text(encoding="utf-8"), "*\n")
+        c.env.update(HOME=tempfile.mkdtemp())  # another agent in the same project finds the same progress
+        self.assertIn("1 of 10 answered", c("status"))
+        c.env.update(CERT_COACH_HOME=str(blocked / "x"))
+        self.assertIn("CERT_COACH_HOME", c("status", ok=False))
+
+    def test_mock_time_does_not_depend_on_the_time_zone(self):
+        if os.name == "nt":
+            self.skipTest("TZ is a POSIX variable")
+        c = Coach()
+        c.env = {"TZ": "Europe/Warsaw"}
+        c("start", "ccar-f", "--mode", "mock")
+        c.env = {"TZ": "America/Los_Angeles"}
+        self.assertIn("Time used: 0 of", c("next"))
+
+    def test_status_remembers_the_exam_date_before_any_answer(self):
+        c = Coach()
+        c("plan", "ccar-p", "--date", "2027-01-20")
+        self.assertIn("Exam date: 2027-01-20 (16 days)", c("status"))
+
+    def test_questions_replaced_since_do_not_break_progress(self):
+        c = Coach()
+        c.run("ccao-f", "--count", 2)
+        state = c.state
+        answers = state["exams"]["ccao-f"]["answers"]
+        answers["gone00"] = {**next(iter(answers.values())), "last": False, "due": "2026-01-01"}
+        state["set"] = {"exam": "ccao-f", "mode": "practice", "questions": ["gone00"], "answers": [], "started": 1}
+        (Path(c.home) / "progress.json").write_text(json.dumps(state), encoding="utf-8")
+        self.assertIn("2 of 70 questions seen, 0 due", c("status"))
+        self.assertIn("--discard", c("next", ok=False))
+        c("start", "ccao-f", "--mode", "review", "--discard")
 
     def test_readiness_needs_enough_answers(self):
         c = Coach()

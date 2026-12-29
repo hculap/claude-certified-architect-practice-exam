@@ -10,6 +10,7 @@
  "minutes": 120,
  "questions": [
   {
+   "id": "b168b4",
    "n": 1,
    "domain": 1,
    "task": "1.1",
@@ -24,10 +25,11 @@
    "answer": [
     0
    ],
-   "explanation": "The agentic loop must be driven by the API's stop_reason signal, not by parsing natural-language content. tool_use means the model wants a tool run, so you execute it, append the tool_result, and iterate; end_turn is the only correct termination signal. Matching closing phrases (B) is exactly the brittle text-parsing that caused the bug and will still misfire. An iteration cap plus consecutive text heuristic (C) can truncate legitimate multi-step work and still ignores stop_reason. A classifier (D) is over-engineering that reintroduces natural-language inference where a deterministic protocol field already gives the answer.",
+   "explanation": "The agentic loop must be driven by the API's stop_reason signal, not by parsing natural-language content. tool_use means the model wants a tool run, so you execute it, append the tool_result, and iterate; end_turn means that it has finished its turn. Matching closing phrases (B) is exactly the brittle text-parsing that caused the bug and will still misfire. An iteration cap plus consecutive text heuristic (C) can truncate legitimate multi-step work and still ignores stop_reason. A classifier (D) is over-engineering that reintroduces natural-language inference where a deterministic protocol field already gives the answer. Today's API docs list more values: the loop also ends on max_tokens or refusal, which your code handles separately, and pause_turn means sending the conversation back so that the model can continue.",
    "sources": []
   },
   {
+   "id": "f8d167",
    "n": 2,
    "domain": 1,
    "task": "1.4",
@@ -46,6 +48,7 @@
    "sources": []
   },
   {
+   "id": "e6b8ca",
    "n": 3,
    "domain": 1,
    "task": "1.5",
@@ -64,6 +67,7 @@
    "sources": []
   },
   {
+   "id": "6d2686",
    "n": 4,
    "domain": 1,
    "task": "1.5",
@@ -82,6 +86,7 @@
    "sources": []
   },
   {
+   "id": "8a770d",
    "n": 5,
    "domain": 1,
    "task": "1.6",
@@ -96,10 +101,11 @@
    "answer": [
     3
    ],
-   "explanation": "Subagents run with their own fresh context and do not inherit the coordinator's conversation, so any prior findings they must use have to be passed explicitly in the Task prompt. Handing each subagent the confirmed customer record eliminates the contradictions and the redundant lookups. Enlarging a \"shared\" context window (A) misdescribes the architecture — there is no shared window to grow across the hub-and-spoke boundary. There is no SDK mechanism that auto-injects a global variable into subagents (B); it is a plausible-sounding non-feature. Having each subagent re-run get_customer (C) is exactly what produced the divergent matches and duplicates work.",
+   "explanation": "Subagents run with their own fresh context and do not inherit the coordinator's conversation, so any prior findings they must use have to be passed explicitly in the Task prompt. Handing each subagent the confirmed customer record eliminates the contradictions and the redundant lookups. Enlarging a \"shared\" context window (A) misdescribes the architecture — there is no shared window to grow across the hub-and-spoke boundary. There is no SDK mechanism that auto-injects a global variable into subagents (B); it is a plausible-sounding non-feature. Having each subagent re-run get_customer (C) is exactly what produced the divergent matches and duplicates work. In current Claude Code versions the Task tool is called Agent, and one kind of subagent, a fork, does inherit the conversation.",
    "sources": []
   },
   {
+   "id": "92822e",
    "n": 6,
    "domain": 2,
    "task": "2.1",
@@ -118,6 +124,7 @@
    "sources": []
   },
   {
+   "id": "17b55b",
    "n": 7,
    "domain": 2,
    "task": "2.2",
@@ -136,6 +143,7 @@
    "sources": []
   },
   {
+   "id": "e52532",
    "n": 8,
    "domain": 2,
    "task": "2.2",
@@ -154,6 +162,7 @@
    "sources": []
   },
   {
+   "id": "ae3361",
    "n": 9,
    "domain": 5,
    "task": "5.1",
@@ -172,6 +181,7 @@
    "sources": []
   },
   {
+   "id": "e82d02",
    "n": 10,
    "domain": 5,
    "task": "5.2",
@@ -190,6 +200,7 @@
    "sources": []
   },
   {
+   "id": "dd564a",
    "n": 11,
    "domain": 3,
    "task": "3.1",
@@ -208,6 +219,7 @@
    "sources": []
   },
   {
+   "id": "9ff5ca",
    "n": 12,
    "domain": 3,
    "task": "3.2",
@@ -226,6 +238,7 @@
    "sources": []
   },
   {
+   "id": "26605e",
    "n": 13,
    "domain": 3,
    "task": "3.2",
@@ -244,6 +257,7 @@
    "sources": []
   },
   {
+   "id": "36b03c",
    "n": 14,
    "domain": 3,
    "task": "3.2",
@@ -252,16 +266,17 @@
    "options": [
     "Prompt text overrides the field; repeat the list of permitted tools in the skill body so that Claude follows it",
     "The skill ran outside plan mode; require plan mode so that a human approves a plan before the skill does its work",
-    "The field only pre-approves the listed tools; name Edit and Bash in `disallowed-tools` so that they are removed",
+    "The field only pre-approves the listed tools; name Edit and Bash in `disallowed-tools` to deny calls to them",
     "The field is read only from CLAUDE.md; move it there so that the restriction loads at the start of every session"
    ],
    "answer": [
     2
    ],
-   "explanation": "`allowed-tools` lets Claude use the listed tools without asking for permission. It takes no other tool away, so Edit and Bash stay callable under the session's permission settings, which is what happened here. `disallowed-tools` is the field that removes tools from Claude's pool while the skill is active (C). The exam guide describes `allowed-tools` as a restriction, so know both readings; Claude Code's documentation says unlisted tools can still be called. Repeating the list in the skill body (A) is an instruction the model may ignore, and the field was not overridden: it never restricted anything. Plan mode (B) presents a plan for approval; once the plan is approved, the session's permissions still govern Edit and Bash. `allowed-tools` belongs in the skill's frontmatter, and CLAUDE.md (D) is context, not a place for tool settings.",
+   "explanation": "`allowed-tools` lets Claude use the listed tools without asking for permission. It takes no other tool away, so Edit and Bash stay callable under the session's permission settings, which is what happened here. `disallowed-tools` is the field that denies calls to the tools it lists while the skill is active (C). The exam guide describes `allowed-tools` as a restriction, so know both readings; Claude Code's documentation says unlisted tools can still be called. Repeating the list in the skill body (A) is an instruction the model may ignore, and the field was not overridden: it never restricted anything. Plan mode (B) presents a plan for approval; once the plan is approved, the session's permissions still govern Edit and Bash. `allowed-tools` belongs in the skill's frontmatter, and CLAUDE.md (D) is context, not a place for tool settings.",
    "sources": []
   },
   {
+   "id": "1edd87",
    "n": 15,
    "domain": 3,
    "task": "3.2",
@@ -280,6 +295,7 @@
    "sources": []
   },
   {
+   "id": "31afb9",
    "n": 16,
    "domain": 3,
    "task": "3.5",
@@ -298,6 +314,7 @@
    "sources": []
   },
   {
+   "id": "759838",
    "n": 17,
    "domain": 4,
    "task": "4.1",
@@ -316,6 +333,7 @@
    "sources": []
   },
   {
+   "id": "421c90",
    "n": 18,
    "domain": 5,
    "task": "5.4",
@@ -334,6 +352,7 @@
    "sources": []
   },
   {
+   "id": "0bcbee",
    "n": 19,
    "domain": 5,
    "task": "5.4",
@@ -352,6 +371,7 @@
    "sources": []
   },
   {
+   "id": "461884",
    "n": 20,
    "domain": 5,
    "task": "5.4",
@@ -370,6 +390,7 @@
    "sources": []
   },
   {
+   "id": "d542a5",
    "n": 21,
    "domain": 5,
    "task": "5.1",
@@ -388,6 +409,7 @@
    "sources": []
   },
   {
+   "id": "d440a1",
    "n": 22,
    "domain": 1,
    "task": "1.3",
@@ -402,10 +424,11 @@
    "answer": [
     1
    ],
-   "explanation": "Subagents do not inherit the coordinator's conversation context; in a hub-and-spoke topology the coordinator must pass prior findings explicitly in the Task prompt, so embedding the web-search and document-analysis results verbatim is the fix. A larger context window (A) does not cross the process boundary into a freshly spawned subagent. Instructing it to 'recall' earlier research (C) fails because the subagent starts with no prior turns to recall. Giving it its own search tool (D) is wrong scope and over-engineering — it duplicates work and diverges from the evidence already gathered.",
+   "explanation": "Subagents do not inherit the coordinator's conversation context; in a hub-and-spoke topology the coordinator must pass prior findings explicitly in the Task prompt, so embedding the web-search and document-analysis results verbatim is the fix. A larger context window (A) does not cross the process boundary into a freshly spawned subagent. Instructing it to 'recall' earlier research (C) fails because the subagent starts with no prior turns to recall. Giving it its own search tool (D) is wrong scope and over-engineering — it duplicates work and diverges from the evidence already gathered. In current Claude Code versions the Task tool is called Agent, and one kind of subagent, a fork, does inherit the conversation.",
    "sources": []
   },
   {
+   "id": "ef47d7",
    "n": 23,
    "domain": 1,
    "task": "1.3",
@@ -420,10 +443,11 @@
    "answer": [
     0
    ],
-   "explanation": "Parallel subagents are launched by issuing multiple Task calls in one assistant response; because the three regional searches are independent, doing so collapses their latency to roughly the slowest single search. Merging into one looping subagent (B) removes the parallelism and the per-region differentiation. An iteration cap (C) does not address latency and risks dropping regions entirely. tool_choice 'any' (D) governs which tool the model picks, not whether subagents run concurrently.",
+   "explanation": "Parallel subagents are launched by issuing multiple Task calls in one assistant response; because the three regional searches are independent, doing so collapses their latency to roughly the slowest single search. Merging into one looping subagent (B) removes the parallelism and the per-region differentiation. An iteration cap (C) does not address latency and risks dropping regions entirely. tool_choice 'any' (D) governs which tool the model picks, not whether subagents run concurrently. In current Claude Code versions the Task tool is called Agent.",
    "sources": []
   },
   {
+   "id": "b229b2",
    "n": 24,
    "domain": 1,
    "task": "1.2",
@@ -438,10 +462,11 @@
    "answer": [
     2
    ],
-   "explanation": "To spawn subagents the coordinator's allowedTools must include 'Task'; when it is absent the coordinator has no delegation mechanism and silently answers on its own, exactly as observed. Scope mismatch (A) is not the gating mechanism for spawning and the subagents work standalone. Model size (B) does not explain a total absence of delegation attempts — the capability is simply not exposed. A forced tool_choice (D) would produce visible forced tool calls, not silent non-delegation.",
+   "explanation": "To spawn subagents the coordinator's allowedTools must include 'Task'; when it is absent the coordinator has no delegation mechanism and silently answers on its own, exactly as observed. Scope mismatch (A) is not the gating mechanism for spawning and the subagents work standalone. Model size (B) does not explain a total absence of delegation attempts — the capability is simply not exposed. A forced tool_choice (D) would produce visible forced tool calls, not silent non-delegation. The exam guide requires 'Task' in `allowedTools`, so know both readings: in today's Agent SDK the tool is called Agent, `allowedTools` only pre-approves calls, and what takes delegation away is `Agent` in `disallowedTools`, or a `tools` list without `Agent`.",
    "sources": []
   },
   {
+   "id": "afac7c",
    "n": 25,
    "domain": 1,
    "task": "1.6",
@@ -460,6 +485,7 @@
    "sources": []
   },
   {
+   "id": "95c2ec",
    "n": 26,
    "domain": 1,
    "task": "1.7",
@@ -478,6 +504,7 @@
    "sources": []
   },
   {
+   "id": "ceabbd",
    "n": 27,
    "domain": 1,
    "task": "1.2",
@@ -496,6 +523,7 @@
    "sources": []
   },
   {
+   "id": "3f4409",
    "n": 28,
    "domain": 1,
    "task": "1.7",
@@ -514,6 +542,7 @@
    "sources": []
   },
   {
+   "id": "29d0d4",
    "n": 29,
    "domain": 1,
    "task": "1.3",
@@ -528,10 +557,11 @@
    "answer": [
     2
    ],
-   "explanation": "The agentic loop must be driven by the API's stop_reason — continue and append the tool result while stop_reason is tool_use, and terminate only on end_turn — never by parsing the model's natural-language text. A minimum iteration count (A) masks the bug with an arbitrary floor. A stricter regex (B) still parses assistant text and remains brittle. A classifier (D) is over-engineering for a deterministic termination signal the API already provides.",
+   "explanation": "The agentic loop must be driven by the API's stop_reason — continue and append the tool result while stop_reason is tool_use, and treat end_turn as the normal finish — never by parsing the model's natural-language text. A minimum iteration count (A) masks the bug with an arbitrary floor. A stricter regex (B) still parses assistant text and remains brittle. A classifier (D) is over-engineering for a deterministic termination signal the API already provides. Today's API docs list more values: the loop also ends on max_tokens or refusal, which your code handles separately, and pause_turn means sending the conversation back so that the model can continue.",
    "sources": []
   },
   {
+   "id": "02c769",
    "n": 30,
    "domain": 2,
    "task": "2.3",
@@ -550,6 +580,7 @@
    "sources": []
   },
   {
+   "id": "f314da",
    "n": 31,
    "domain": 2,
    "task": "2.3",
@@ -564,10 +595,11 @@
    "answer": [
     1
    ],
-   "explanation": "When a specific tool must run first deterministically, forcing tool_choice to that named tool on the opening turn is the direct API mechanism and guarantees classify_document executes before any extraction. Setting tool_choice \"any\" (A) forces a tool but not which one, so the model could still call an extraction tool. A stronger prompt (C) is exactly the non-deterministic approach that already failed 9% of the time. An interception hook (D) would work but is heavier cross-tool policy machinery for a single fixed first-step ordering that the forced tool_choice already guarantees at the API level.",
+   "explanation": "When a specific tool must run first deterministically, forcing tool_choice to that named tool on the opening turn is the direct API mechanism and guarantees classify_document executes before any extraction. Setting tool_choice \"any\" (A) forces a tool but not which one, so the model could still call an extraction tool. A stronger prompt (C) is exactly the non-deterministic approach that already failed 9% of the time. An interception hook (D) would work but is heavier cross-tool policy machinery for a single fixed first-step ordering that the forced tool_choice already guarantees at the API level. Newer models such as Claude Opus 5.6 and Claude Sonnet 5.6 reject a forced tool_choice with a 400 error; there the docs advise leaving it on \"auto\", asking for the tool in the user message and checking the response for its tool_use block. The key assumes a model that accepts a forced tool_choice, such as Claude Haiku 5.5.",
    "sources": []
   },
   {
+   "id": "f77292",
    "n": 32,
    "domain": 2,
    "task": "2.3",
@@ -586,6 +618,7 @@
    "sources": []
   },
   {
+   "id": "96957e",
    "n": 33,
    "domain": 2,
    "task": "2.1",
@@ -604,6 +637,7 @@
    "sources": []
   },
   {
+   "id": "ffea4e",
    "n": 34,
    "domain": 5,
    "task": "5.6",
@@ -622,6 +656,7 @@
    "sources": []
   },
   {
+   "id": "ea2f15",
    "n": 35,
    "domain": 5,
    "task": "5.6",
@@ -640,6 +675,7 @@
    "sources": []
   },
   {
+   "id": "edd14d",
    "n": 36,
    "domain": 5,
    "task": "5.1",
@@ -658,6 +694,7 @@
    "sources": []
   },
   {
+   "id": "f38f26",
    "n": 37,
    "domain": 1,
    "task": "1.6",
@@ -676,6 +713,7 @@
    "sources": []
   },
   {
+   "id": "919eeb",
    "n": 38,
    "domain": 1,
    "task": "1.6",
@@ -690,10 +728,11 @@
    "answer": [
     2
    ],
-   "explanation": "In a hub-and-spoke design each subagent starts with a clean context and sees only what the coordinator writes into its Task prompt, so unless prior findings are passed in, the subagent rediscovers and can contradict them — making C correct. A is wrong because the Task tool governs spawning further subagents, not inheriting context. B is irrelevant: interactive delegation does not run through the Batches API. D is wrong because tool_choice controls which tool is invoked, not whether earlier conclusions are carried over.",
+   "explanation": "In a hub-and-spoke design each subagent starts with a clean context and sees only what the coordinator writes into its Task prompt, so unless prior findings are passed in, the subagent rediscovers and can contradict them — making C correct. A is wrong because the Task tool governs spawning further subagents, not inheriting context. B is irrelevant: interactive delegation does not run through the Batches API. D is wrong because tool_choice controls which tool is invoked, not whether earlier conclusions are carried over. In current Claude Code versions the Task tool is called Agent, and one kind of subagent, a fork, does inherit the conversation.",
    "sources": []
   },
   {
+   "id": "f39f8d",
    "n": 39,
    "domain": 1,
    "task": "1.7",
@@ -712,6 +751,7 @@
    "sources": []
   },
   {
+   "id": "db87aa",
    "n": 40,
    "domain": 2,
    "task": "2.4",
@@ -730,6 +770,7 @@
    "sources": []
   },
   {
+   "id": "9d8325",
    "n": 41,
    "domain": 2,
    "task": "2.4",
@@ -748,6 +789,7 @@
    "sources": []
   },
   {
+   "id": "ef510c",
    "n": 42,
    "domain": 2,
    "task": "2.4",
@@ -766,6 +808,7 @@
    "sources": []
   },
   {
+   "id": "23b847",
    "n": 43,
    "domain": 2,
    "task": "2.5",
@@ -784,6 +827,7 @@
    "sources": []
   },
   {
+   "id": "c24ece",
    "n": 44,
    "domain": 3,
    "task": "3.4",
@@ -802,6 +846,7 @@
    "sources": []
   },
   {
+   "id": "77f95a",
    "n": 45,
    "domain": 3,
    "task": "3.1",
@@ -820,6 +865,7 @@
    "sources": []
   },
   {
+   "id": "adbd0f",
    "n": 46,
    "domain": 3,
    "task": "3.6",
@@ -838,6 +884,7 @@
    "sources": []
   },
   {
+   "id": "60135d",
    "n": 47,
    "domain": 3,
    "task": "3.6",
@@ -856,6 +903,7 @@
    "sources": []
   },
   {
+   "id": "b9ae8d",
    "n": 48,
    "domain": 3,
    "task": "3.6",
@@ -870,10 +918,11 @@
    "answer": [
     3
    ],
-   "explanation": "User-level ~/.claude/CLAUDE.md is personal and not shared through VCS, which is exactly why it is absent on a clean CI checkout. Moving the conventions into the project's committed .claude/CLAUDE.md makes them load for every clone, in CI and for every teammate, so key D is correct. A wires the guidance into a fragile command flag that lives outside the repo and drifts. B stashes instructions on one build server, still unversioned and invisible to teammates. C is disproportionate and does not address the real cause — the instructions simply are not in the shared project scope.",
+   "explanation": "User-level ~/.claude/CLAUDE.md is personal and not shared through VCS, which is exactly why it is absent on a clean CI checkout. Moving the conventions into the project's committed .claude/CLAUDE.md makes them load for every clone, in CI and for every teammate, so key D is correct. A wires the guidance into a fragile command flag that lives outside the repo and drifts. B stashes instructions on one build server, still unversioned and invisible to teammates. C is disproportionate and does not address the real cause — the instructions simply are not in the shared project scope. This assumes a run without `--bare`. With `--bare`, the mode that today's docs recommend for scripted runs, CLAUDE.md is skipped, so there the conventions have to be passed in explicitly, for example with `--append-system-prompt`.",
    "sources": []
   },
   {
+   "id": "1fbe04",
    "n": 49,
    "domain": 3,
    "task": "3.6",
@@ -892,6 +941,7 @@
    "sources": []
   },
   {
+   "id": "3c2f05",
    "n": 50,
    "domain": 4,
    "task": "4.1",
@@ -910,6 +960,7 @@
    "sources": []
   },
   {
+   "id": "8f7894",
    "n": 51,
    "domain": 4,
    "task": "4.2",
@@ -928,6 +979,7 @@
    "sources": []
   },
   {
+   "id": "926692",
    "n": 52,
    "domain": 4,
    "task": "4.6",
@@ -946,6 +998,7 @@
    "sources": []
   },
   {
+   "id": "08264a",
    "n": 53,
    "domain": 4,
    "task": "4.3",
@@ -960,10 +1013,11 @@
    "answer": [
     1
    ],
-   "explanation": "The governing principle is that tool_use with a JSON schema is the most reliable way to obtain structured output because the model returns a validated JSON object in the tool_use block, eliminating syntax and formatting errors entirely. Forcing the tool guarantees the structured path is taken. Prompt instructions plus temperature 0 (A) still rely on the model formatting free text and leave residual failures. Regex stripping (C) is a brittle patch that breaks on unexpected wrappers and does not address the root cause. Capping max_tokens (D) can truncate valid JSON and does not stop fence-wrapping.",
+   "explanation": "The governing principle is that tool_use with a JSON schema is the most reliable way to obtain structured output because the model returns a JSON object in the tool_use block instead of free text, so there are no code fences or lead-in sentences to strip. Forcing the tool guarantees the structured path is taken, and `strict: true` on the tool makes its input follow the schema whenever the stop reason is tool_use. Prompt instructions plus temperature 0 (A) still rely on the model formatting free text and leave residual failures. Regex stripping (C) is a brittle patch that breaks on unexpected wrappers and does not address the root cause. Capping max_tokens (D) can truncate valid JSON and does not stop fence-wrapping. Newer models such as Claude Opus 5.6 and Claude Sonnet 5.6 reject a forced tool_choice with a 400 error; there the docs advise structured outputs for a fixed JSON shape.",
    "sources": []
   },
   {
+   "id": "4b4c1b",
    "n": 54,
    "domain": 4,
    "task": "4.3",
@@ -982,6 +1036,7 @@
    "sources": []
   },
   {
+   "id": "1d6426",
    "n": 55,
    "domain": 4,
    "task": "4.3",
@@ -1000,6 +1055,7 @@
    "sources": []
   },
   {
+   "id": "4c06e5",
    "n": 56,
    "domain": 4,
    "task": "4.3",
@@ -1018,6 +1074,7 @@
    "sources": []
   },
   {
+   "id": "705a08",
    "n": 57,
    "domain": 4,
    "task": "4.4",
@@ -1036,6 +1093,7 @@
    "sources": []
   },
   {
+   "id": "b5a39a",
    "n": 58,
    "domain": 4,
    "task": "4.4",
@@ -1054,6 +1112,7 @@
    "sources": []
   },
   {
+   "id": "c58f32",
    "n": 59,
    "domain": 4,
    "task": "4.5",
@@ -1072,6 +1131,7 @@
    "sources": []
   },
   {
+   "id": "c3d8f0",
    "n": 60,
    "domain": 4,
    "task": "4.3",
@@ -1086,7 +1146,7 @@
    "answer": [
     1
    ],
-   "explanation": "The principle is that when the correct tool is already determined by upstream logic, you should force it with tool_choice {\"type\":\"tool\",\"name\":...} instead of asking the model to re-decide, which removes the selection error entirely. \"auto\" (A) reintroduces the very choice that is failing, and sentiment analysis is irrelevant over-engineering. \"any\" (C) still lets the model pick the wrong extractor among the six. Merging into one mega-tool (D) creates a bloated schema and does not use the routing information you already have, likely degrading extraction quality.",
+   "explanation": "The principle is that when the correct tool is already determined by upstream logic, you should force it with tool_choice {\"type\":\"tool\",\"name\":...} instead of asking the model to re-decide, which removes the selection error entirely. \"auto\" (A) reintroduces the very choice that is failing, and sentiment analysis is irrelevant over-engineering. \"any\" (C) still lets the model pick the wrong extractor among the six. Merging into one mega-tool (D) creates a bloated schema and does not use the routing information you already have, likely degrading extraction quality. Newer models such as Claude Opus 5.6 and Claude Sonnet 5.6 reject a forced tool_choice with a 400 error; there the docs advise leaving it on \"auto\", asking for the tool in the user message and checking the response for its tool_use block. The key assumes a model that accepts a forced tool_choice, such as Claude Haiku 5.5.",
    "sources": []
   }
  ]

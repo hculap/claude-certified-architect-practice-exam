@@ -14,22 +14,22 @@ A free, unofficial **Claude Certified Architect practice exam** for the Anthropi
 - **Questions:** 340 original practice questions. You answer first, then see the key and the explanation.
 - **Weak spots:** a 10-question diagnostic, then practice weighted towards the domains you get wrong. Missed questions come back.
 - **Plan:** a day-by-day plan up to your exam date.
-- **Progress:** saved in a file on your computer. The skill sends nothing anywhere.
+- **Progress:** saved in a file where your agent runs, on your computer in Claude Code, Codex or Cursor. The skill sends nothing anywhere.
 
-Install it in the agents you use:
+Install it in the agents you use (needs Node.js 22.20 or newer):
 
 ```bash
 npx skills add hculap/claude-certified-architect-practice-exam --skill cert-coach
 ```
 
-Or as a Claude Code plugin:
+Or as a Claude Code plugin, without Node.js:
 
 ```
 /plugin marketplace add hculap/claude-certified-architect-practice-exam
 /plugin install cert-coach@cert-coach
 ```
 
-On claude.ai (paid plans), download `cert-coach.zip` from the [latest release](https://github.com/hculap/claude-certified-architect-practice-exam/releases/latest) and upload it as a skill in the settings.
+On claude.ai (any plan, with code execution turned on), download `cert-coach.zip` from the [latest release](https://github.com/hculap/claude-certified-architect-practice-exam/releases/latest) and add it under **Plugins → Add → Upload plugin**. Files there may not survive until your next chat, so ask the coach to export your progress at the end and give it the file next time.
 
 Then say what you need:
 

@@ -884,14 +884,15 @@
      "name": "Unattended and Event-Driven Agent Operations",
      "notes": [
       {
-       "text": "A session-based `/loop` skips intervals missed while offline but can fire once after a busy period. Cloud scheduled tasks run under an individual account. For team-owned automation, use CI with organization-controlled credentials that remain available when the creator leaves.",
+       "text": "A session-based `/loop` skips intervals missed while offline but can fire once after a busy period. Cloud scheduled tasks run under an individual account. For team-owned automation, use CI with a service account key, which keeps working when one person leaves; a personal key does not.",
        "questions": [
         41
        ],
        "sources": [
         "https://code.claude.com/docs/en/scheduled-tasks",
         "https://code.claude.com/docs/en/routines",
-        "https://code.claude.com/docs/en/github-actions"
+        "https://code.claude.com/docs/en/github-actions",
+        "https://platform.claude.com/docs/en/manage-claude/api-keys"
        ]
       },
       {

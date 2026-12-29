@@ -10,6 +10,7 @@
  "minutes": 120,
  "questions": [
   {
+   "id": "cc3e48",
    "n": 1,
    "domain": 1,
    "task": "1.2",
@@ -32,6 +33,7 @@
    ]
   },
   {
+   "id": "3f4022",
    "n": 2,
    "domain": 2,
    "task": "2.4",
@@ -53,6 +55,7 @@
    ]
   },
   {
+   "id": "0152cd",
    "n": 3,
    "domain": 6,
    "task": "6.3",
@@ -74,14 +77,15 @@
    ]
   },
   {
+   "id": "e50701",
    "n": 4,
    "domain": 5,
    "task": "5.2",
    "scenario": "Friday media summary",
-   "stem": "Each Friday a communications officer asks Claude, with the Gmail and Google Drive connectors turned on, for a media summary. The inputs are PDF press-clipping reports that arrive as Gmail attachments, and a Google Doc into which colleagues paste screenshots of social-media charts. The summaries cite the right emails but none of the clipping figures, and they miss the chart data entirely. Which two changes address these gaps?",
+   "stem": "Each Friday a communications officer at a company on an Enterprise plan asks Claude in a chat, with the Gmail and Google Drive connectors turned on, for a media summary. The inputs are PDF press-clipping reports of 2 to 3 MB that arrive as Gmail attachments, and a Google Doc into which colleagues paste screenshots of social-media charts. Her organization lets Claude read email and open attachments without approval, but has code execution and file creation turned off. The summaries cite the right emails but none of the clipping figures, and they miss the chart data entirely. Which two changes address these gaps?",
    "options": [
     "Switch the chat's tool access mode to Always available, so that both connectors are loaded at the start and can read every file in full",
-    "Save the PDF attachments to Drive or upload them to the chat, because the Gmail connector reads attachment metadata, not attachment content",
+    "Have an Owner turn on code execution and file creation, because in a chat Claude needs them to open and read Gmail attachments",
     "Ask an Owner to set the Gmail and Drive tools to Always allow, so that Claude can open attachments and images without asking for approval",
     "Have colleagues add the key chart figures as text or a table in the Google Doc, because images embedded in Drive documents are not processed",
     "Turn on extended thinking for the Friday summary, so that Claude reasons longer over the emails and the Google Doc and works out the figures"
@@ -90,13 +94,15 @@
     1,
     3
    ],
-   "explanation": "B and D are right: the Gmail connector gives Claude attachment metadata but not attachment content, while the Drive connector can read PDFs; and when Claude reads a Drive file it extracts text only, so images embedded in a document are skipped. A changes when connectors are loaded into the conversation, not what they can read. C changes whether Claude asks before acting, not what the connectors can extract, and the emails were already being read. E gives Claude more reasoning over the same inputs, which still lack the figures, so it invites guessed numbers rather than fixing the gap.",
+   "explanation": "B and D are right: in a chat Claude can open Gmail attachments, up to about 12 MB each, only when code execution and file creation are on; and when Claude reads a Drive file it extracts text only, so images embedded in a document are skipped. Uploading the PDFs to the chat would also give Claude their figures. A changes when connectors are loaded into the conversation, not what they can read. C changes whether Claude asks before acting, and here nothing was waiting for an approval. E gives Claude more reasoning over the same inputs, which still lack the figures, so it invites guessed numbers rather than fixing the gap.",
    "sources": [
     "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
-    "https://support.claude.com/en/articles/13730515-manage-claude-s-tool-access"
+    "https://support.claude.com/en/articles/13730515-manage-claude-s-tool-access",
+    "https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude"
    ]
   },
   {
+   "id": "c8c21a",
    "n": 5,
    "domain": 6,
    "task": "6.2",
@@ -119,6 +125,7 @@
    ]
   },
   {
+   "id": "b6f795",
    "n": 6,
    "domain": 3,
    "task": "3.1",
@@ -140,6 +147,7 @@
    ]
   },
   {
+   "id": "c3ed7a",
    "n": 7,
    "domain": 1,
    "task": "1.2",
@@ -162,6 +170,7 @@
    ]
   },
   {
+   "id": "122b68",
    "n": 8,
    "domain": 6,
    "task": "6.1",
@@ -186,6 +195,7 @@
    ]
   },
   {
+   "id": "7f8a3c",
    "n": 9,
    "domain": 1,
    "task": "1.1",
@@ -211,6 +221,7 @@
    ]
   },
   {
+   "id": "392fe7",
    "n": 10,
    "domain": 2,
    "task": "2.3",
@@ -232,6 +243,7 @@
    ]
   },
   {
+   "id": "7f5280",
    "n": 11,
    "domain": 4,
    "task": "4.2",
@@ -246,13 +258,14 @@
    "answer": [
     2
    ],
-   "explanation": "C is right: the Calendar connector can find mutual availability across calendars she has access to, and the Gmail connector drafts messages and, by default, asks for approval before each send, so Claude removes the searching and typing while she keeps the final check that last month's mistake shows matters. A fails because removing approval drops the one control that would catch another wrong time. B fails because copying calendars by hand is slow and goes stale, when the connectors already read them directly. D fails because it replaces the calendars people already use with a manual parallel process.",
+   "explanation": "C is right: the Calendar connector can find mutual availability across calendars she has access to, and the Gmail connector drafts messages and, by default outside Auto mode, asks for approval before each send, so Claude removes the searching and typing while she keeps the final check that last month's mistake shows matters. In Auto mode a send can run without asking, so there she would switch to Manual or set the send tool to \"Always ask\". A fails because removing approval drops the one control that would catch another wrong time. B fails because copying calendars by hand is slow and goes stale, when the connectors already read them directly. D fails because it replaces the calendars people already use with a manual parallel process.",
    "sources": [
     "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
     "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities"
    ]
   },
   {
+   "id": "7a2901",
    "n": 12,
    "domain": 2,
    "task": "2.2",
@@ -274,6 +287,7 @@
    ]
   },
   {
+   "id": "262a53",
    "n": 13,
    "domain": 4,
    "task": "4.4",
@@ -296,6 +310,7 @@
    ]
   },
   {
+   "id": "37d83f",
    "n": 14,
    "domain": 1,
    "task": "1.2",
@@ -318,6 +333,7 @@
    ]
   },
   {
+   "id": "abe6a0",
    "n": 15,
    "domain": 6,
    "task": "6.3",
@@ -338,6 +354,7 @@
    ]
   },
   {
+   "id": "d86c2d",
    "n": 16,
    "domain": 4,
    "task": "4.3",
@@ -360,6 +377,7 @@
    ]
   },
   {
+   "id": "b4fd4d",
    "n": 17,
    "domain": 3,
    "task": "3.2",
@@ -382,6 +400,7 @@
    ]
   },
   {
+   "id": "326789",
    "n": 18,
    "domain": 5,
    "task": "5.3",
@@ -403,6 +422,7 @@
    ]
   },
   {
+   "id": "7b8dbe",
    "n": 19,
    "domain": 2,
    "task": "2.4",
@@ -417,13 +437,14 @@
    "answer": [
     0
    ],
-   "explanation": "A is right: a short explanation for her own use belongs inline, while a substantial plan that several people will revise is what a doc is for. In Claude Docs, people with edit access work on the same doc at the same time, and the doc exports to Word (.docx). B reverses the fit: a short answer gains nothing from a doc, and an email paste gives colleagues nothing to edit together. C produces a static file that six people cannot co-edit in one place. D fails at the last step: opening a shared doc requires a Claude account, and this client does not use Claude and expects a Word file, which is exactly what the export gives her.",
+   "explanation": "A is right: a short explanation for her own use belongs inline, while a substantial plan that several people will revise is what a doc is for. In Claude Docs, people with edit access work on the same doc at the same time, and the doc exports to Word (.docx). B reverses the fit: a short answer gains nothing from a doc, and an email paste gives colleagues nothing to edit together. C produces a static file that six people cannot co-edit in one place. D fails at the last step: the client expects a Word file, which is exactly what the export gives, and a link is not one. Most docs created after December 14, 2026 and shared with \"Anyone with the link\" open without a Claude account, but only to view.",
    "sources": [
     "https://support.claude.com/en/articles/16923645-get-started-with-claude-docs",
     "https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them"
    ]
   },
   {
+   "id": "233ede",
    "n": 20,
    "domain": 6,
    "task": "6.2",
@@ -445,6 +466,7 @@
    ]
   },
   {
+   "id": "aca6e0",
    "n": 21,
    "domain": 4,
    "task": "4.4",
@@ -469,6 +491,7 @@
    ]
   },
   {
+   "id": "f99423",
    "n": 22,
    "domain": 1,
    "task": "1.1",
@@ -489,6 +512,7 @@
    ]
   },
   {
+   "id": "c9a163",
    "n": 23,
    "domain": 5,
    "task": "5.4",
@@ -511,6 +535,7 @@
    ]
   },
   {
+   "id": "34f60b",
    "n": 24,
    "domain": 2,
    "task": "2.3",
@@ -535,6 +560,7 @@
    ]
   },
   {
+   "id": "578e2a",
    "n": 25,
    "domain": 3,
    "task": "3.3",
@@ -556,6 +582,7 @@
    ]
   },
   {
+   "id": "41cfb7",
    "n": 26,
    "domain": 1,
    "task": "1.1",
@@ -577,6 +604,7 @@
    ]
   },
   {
+   "id": "8a51bb",
    "n": 27,
    "domain": 3,
    "task": "3.2",
@@ -599,6 +627,7 @@
    ]
   },
   {
+   "id": "38bffb",
    "n": 28,
    "domain": 5,
    "task": "5.4",
@@ -620,6 +649,7 @@
    ]
   },
   {
+   "id": "33e782",
    "n": 29,
    "domain": 6,
    "task": "6.1",
@@ -641,6 +671,7 @@
    ]
   },
   {
+   "id": "b4bc1c",
    "n": 30,
    "domain": 3,
    "task": "3.3",
@@ -662,6 +693,7 @@
    ]
   },
   {
+   "id": "55fef4",
    "n": 31,
    "domain": 2,
    "task": "2.4",
@@ -683,6 +715,7 @@
    ]
   },
   {
+   "id": "28931f",
    "n": 32,
    "domain": 4,
    "task": "4.1",
@@ -704,6 +737,7 @@
    ]
   },
   {
+   "id": "6ba944",
    "n": 33,
    "domain": 3,
    "task": "3.1",
@@ -726,6 +760,7 @@
    ]
   },
   {
+   "id": "593e8a",
    "n": 34,
    "domain": 2,
    "task": "2.3",
@@ -747,6 +782,7 @@
    ]
   },
   {
+   "id": "704481",
    "n": 35,
    "domain": 4,
    "task": "4.1",
@@ -769,6 +805,7 @@
    ]
   },
   {
+   "id": "353d68",
    "n": 36,
    "domain": 5,
    "task": "5.3",
@@ -790,6 +827,7 @@
    ]
   },
   {
+   "id": "413018",
    "n": 37,
    "domain": 6,
    "task": "6.3",
@@ -798,13 +836,13 @@
    "options": [
     "In the Gmail connector's tool permissions, set send, reply and forward to Blocked, which applies org-wide and members cannot override",
     "Add \"Never send, reply to or forward email\" to the organization instructions, which take precedence over each member's own instructions",
-    "Rely on the Gmail connector's default behavior, in which Claude asks each member for approval before it sends, replies to or forwards a message",
+    "Rely on the Gmail connector's default outside Auto mode, in which Claude asks each member for approval before it sends, replies to or forwards a message",
     "Disable the Gmail connector for the whole organization, since a connector that can send email cannot be limited to reading staff mail only"
    ],
    "answer": [
     0
    ],
-   "explanation": "A is right: Owners can restrict a connector's actions across the organization, for example letting Claude search and summarize email while preventing it from sending, and individual users cannot override the restriction. B is an instruction, not a control; Anthropic notes that instruction prioritization relies on prompt-level instructions and behavior may vary. C leaves the decision to each member, who can simply approve a send, and on Team plans owners can even let members skip the approval prompt. D overreacts: blocking write actions while keeping read access is exactly what connector tool permissions are for.",
+   "explanation": "A is right: Owners can restrict a connector's actions across the organization, for example letting Claude search and summarize email while preventing it from sending, and individual users cannot override the restriction. B is an instruction, not a control; Anthropic notes that instruction prioritization relies on prompt-level instructions and behavior may vary. C leaves the decision to each member, who can simply approve a send or work in Auto mode, where sends can run without asking, and on Team plans owners can even let members skip the approval prompt. D overreacts: blocking write actions while keeping read access is exactly what connector tool permissions are for.",
    "sources": [
     "https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities",
     "https://support.claude.com/en/articles/10166901-use-google-workspace-connectors",
@@ -812,6 +850,7 @@
    ]
   },
   {
+   "id": "df9787",
    "n": 38,
    "domain": 2,
    "task": "2.1",
@@ -834,6 +873,7 @@
    ]
   },
   {
+   "id": "5030a8",
    "n": 39,
    "domain": 5,
    "task": "5.1",
@@ -856,6 +896,7 @@
    ]
   },
   {
+   "id": "cee5f3",
    "n": 40,
    "domain": 2,
    "task": "2.1",
@@ -879,6 +920,7 @@
    ]
   },
   {
+   "id": "1de4f3",
    "n": 41,
    "domain": 4,
    "task": "4.2",
@@ -900,6 +942,7 @@
    ]
   },
   {
+   "id": "3e7b4f",
    "n": 42,
    "domain": 2,
    "task": "2.4",
@@ -921,6 +964,7 @@
    ]
   },
   {
+   "id": "ec1d54",
    "n": 43,
    "domain": 4,
    "task": "4.1",
@@ -942,6 +986,7 @@
    ]
   },
   {
+   "id": "fc27c1",
    "n": 44,
    "domain": 2,
    "task": "2.2",
@@ -963,6 +1008,7 @@
    ]
   },
   {
+   "id": "4bc78a",
    "n": 45,
    "domain": 1,
    "task": "1.3",
@@ -984,6 +1030,7 @@
    ]
   },
   {
+   "id": "ca953c",
    "n": 46,
    "domain": 6,
    "task": "6.1",
@@ -1004,6 +1051,7 @@
    ]
   },
   {
+   "id": "4af349",
    "n": 47,
    "domain": 5,
    "task": "5.1",
@@ -1025,6 +1073,7 @@
    ]
   },
   {
+   "id": "0401ae",
    "n": 48,
    "domain": 1,
    "task": "1.2",
@@ -1047,6 +1096,7 @@
    ]
   },
   {
+   "id": "c4438c",
    "n": 49,
    "domain": 6,
    "task": "6.1",
@@ -1067,6 +1117,7 @@
    ]
   },
   {
+   "id": "df202c",
    "n": 50,
    "domain": 3,
    "task": "3.1",
@@ -1089,6 +1140,7 @@
    ]
   },
   {
+   "id": "62ff07",
    "n": 51,
    "domain": 4,
    "task": "4.1",
@@ -1110,6 +1162,7 @@
    ]
   },
   {
+   "id": "c27f55",
    "n": 52,
    "domain": 3,
    "task": "3.3",
@@ -1134,6 +1187,7 @@
    ]
   },
   {
+   "id": "a51e6c",
    "n": 53,
    "domain": 6,
    "task": "6.2",
@@ -1155,6 +1209,7 @@
    ]
   },
   {
+   "id": "949dc9",
    "n": 54,
    "domain": 5,
    "task": "5.2",
@@ -1176,6 +1231,7 @@
    ]
   },
   {
+   "id": "02b6f9",
    "n": 55,
    "domain": 2,
    "task": "2.1",
@@ -1196,6 +1252,7 @@
    ]
   },
   {
+   "id": "9d26e9",
    "n": 56,
    "domain": 1,
    "task": "1.3",
@@ -1217,6 +1274,7 @@
    ]
   },
   {
+   "id": "c993bd",
    "n": 57,
    "domain": 5,
    "task": "5.3",
@@ -1239,6 +1297,7 @@
    ]
   },
   {
+   "id": "2488ff",
    "n": 58,
    "domain": 3,
    "task": "3.2",
@@ -1263,6 +1322,7 @@
    ]
   },
   {
+   "id": "e69914",
    "n": 59,
    "domain": 1,
    "task": "1.3",
@@ -1285,6 +1345,7 @@
    ]
   },
   {
+   "id": "c4d21e",
    "n": 60,
    "domain": 4,
    "task": "4.3",
@@ -1309,6 +1370,7 @@
    ]
   },
   {
+   "id": "c707ef",
    "n": 61,
    "domain": 5,
    "task": "5.1",
@@ -1332,6 +1394,7 @@
    ]
   },
   {
+   "id": "68d0a2",
    "n": 62,
    "domain": 2,
    "task": "2.2",
@@ -1352,6 +1415,7 @@
    ]
   },
   {
+   "id": "2a4268",
    "n": 63,
    "domain": 6,
    "task": "6.2",
@@ -1373,6 +1437,7 @@
    ]
   },
   {
+   "id": "cc9949",
    "n": 64,
    "domain": 4,
    "task": "4.4",
@@ -1394,6 +1459,7 @@
    ]
   },
   {
+   "id": "d31ce1",
    "n": 65,
    "domain": 6,
    "task": "6.3",
@@ -1418,6 +1484,7 @@
    ]
   },
   {
+   "id": "1765f2",
    "n": 66,
    "domain": 2,
    "task": "2.2",
@@ -1439,6 +1506,7 @@
    ]
   },
   {
+   "id": "24b03f",
    "n": 67,
    "domain": 1,
    "task": "1.3",
@@ -1461,6 +1529,7 @@
    ]
   },
   {
+   "id": "b2efd6",
    "n": 68,
    "domain": 4,
    "task": "4.2",
@@ -1482,6 +1551,7 @@
    ]
   },
   {
+   "id": "33edb0",
    "n": 69,
    "domain": 3,
    "task": "3.3",
@@ -1503,6 +1573,7 @@
    ]
   },
   {
+   "id": "a396c5",
    "n": 70,
    "domain": 4,
    "task": "4.3",
