@@ -8,21 +8,21 @@ A free, unofficial **Claude Certified Architect practice exam** for the Anthropi
 
 ## Study with a coach in your AI agent
 
-**Cert Coach** is a free skill that turns Claude Code, Codex, Cursor and other agents into a study coach for **all five Claude certification exams**:
+**Cert Coach** is a free skill that turns Claude Code, Codex, Grok Build (formerly Cursor) and other agents into a study coach for **all five Claude certification exams**:
 
 - **Topics:** notes for every topic of the current exam guides, with links to Anthropic's own pages.
 - **Questions:** 340 original practice questions. You answer first, then see the key and the explanation.
 - **Weak spots:** a 10-question diagnostic, then practice weighted towards the domains you get wrong. Missed questions come back.
 - **Plan:** a day-by-day plan up to your exam date.
-- **Progress:** saved in a file where your agent runs, on your computer in Claude Code, Codex or Cursor. The skill sends nothing anywhere.
+- **Progress:** saved in a file where your agent runs, on your computer in Claude Code, Codex or Grok Build. The skill sends nothing anywhere.
 
-Install it in the agents you use (needs Node.js 22.20 or newer):
+Install it in the agents you use (needs Git and Node.js 22.20 or newer):
 
 ```bash
 npx skills add hculap/claude-certified-architect-practice-exam --skill cert-coach
 ```
 
-Or as a Claude Code plugin, without Node.js:
+Or as a Claude Code plugin, which needs Git but not Node.js:
 
 ```
 /plugin marketplace add hculap/claude-certified-architect-practice-exam
