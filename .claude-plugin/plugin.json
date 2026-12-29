@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Free, unofficial study coach for the five Claude certification exams: topics, 340 practice questions, weak-domain drills, a study plan and saved progress.",
   "author": { "name": "Szymon Paluch", "url": "https://szymonpaluch.com" },
-  "homepage": "https://szymonpaluch.com/certified-ai-consultant-program/skill",
+  "homepage": "https://szymonpaluch.com/claude-certification-practice-exams",
   "repository": "https://github.com/hculap/claude-certified-architect-practice-exam",
   "license": "MIT AND CC-BY-NC-4.0",
   "keywords": ["certification", "exam-prep", "study", "quiz", "ccar-f", "ccdv-f", "ccao-f"]
