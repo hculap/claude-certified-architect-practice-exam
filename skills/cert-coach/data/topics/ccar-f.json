@@ -303,7 +303,7 @@
        ]
       },
       {
-       "text": "Pick tool_choice by how much freedom is right: auto permits a plain answer, any demands some tool, and naming a tool demands that one. Use any only when every input needs a tool, and name a tool when the right one is already known.",
+       "text": "Pick tool_choice by how much freedom is right: auto permits a plain answer, any demands some tool, and naming a tool demands that one. Use any only when every input needs a tool, and name a tool when the right one is already known. Opus and Sonnet from 5.5 on reject both forced settings with a 400.",
        "questions": [
         31,
         32,
