@@ -110,6 +110,17 @@ class CoachTest(unittest.TestCase):
         c("start", "ccdv-f", "--mode", "review")
         self.assertEqual(set(c.state["set"]["questions"]), missed)
 
+    def test_skip_shows_the_key_and_brings_the_question_back(self):
+        c = Coach()
+        c("start", "ccao-f")
+        n = c.state["set"]["questions"][0]
+        self.assertIn("Skipped, counted as missed. Correct: ", c("answer", "skip"))
+        self.assertEqual(c.state["set"]["answers"], [{"picked": [], "right": False}])
+        c("finish")
+        c.day = "2027-01-05"
+        c("start", "ccao-f", "--mode", "review")
+        self.assertEqual(c.state["set"]["questions"], [n])
+
     def test_mock_holds_back_until_the_end(self):
         c = Coach()
         c("start", "ccar-f", "--mode", "mock")

@@ -296,11 +296,12 @@ def cmd_answer(a):
     if len(s["answers"]) >= len(s["questions"]):
         fail("every question in this set is answered. Next: coach.py finish")
     q = by_n[s["questions"][len(s["answers"])]]
-    letters = sorted({c for c in "".join(a.letters).upper() if c.isalnum()})
+    skipped = [x.lower() for x in a.letters] == ["skip"]
+    letters = [] if skipped else sorted({c for c in "".join(a.letters).upper() if c.isalnum()})
     valid = LETTERS[:len(q["options"])]
-    if not letters or any(c not in valid for c in letters):
-        fail(f"answer with letters {valid[0]} to {valid[-1]}")
-    if len(letters) != len(q["answer"]):
+    if not skipped and (not letters or any(c not in valid for c in letters)):
+        fail(f"answer with letters {valid[0]} to {valid[-1]}, or skip")
+    if not skipped and len(letters) != len(q["answer"]):
         fail(f"this question takes {len(q['answer'])} answer(s), got {len(letters)}. Nothing was recorded")
     picked = [LETTERS.index(c) for c in letters]
     right = picked == sorted(q["answer"])
@@ -312,7 +313,10 @@ def cmd_answer(a):
         show_question(s, bank, by_n)
         return
     key = ", ".join(LETTERS[i] for i in sorted(q["answer"]))
-    print(f"{'Right' if right else 'Wrong'}. Correct: {key}. Picked: {', '.join(letters)}")
+    if skipped:
+        print(f"Skipped, counted as missed. Correct: {key}")
+    else:
+        print(f"{'Right' if right else 'Wrong'}. Correct: {key}. Picked: {', '.join(letters)}")
     print(f"\n{q['explanation']}")
     if q["sources"]:
         print(f"\nSources: {' '.join(q['sources'])}")
@@ -352,7 +356,7 @@ def cmd_finish(a):
         if s["mode"] == "mock":
             print("\nMissed questions")
             for q, x in [(q, x) for q, x in done if not x["right"]]:
-                print(f"  {q['task']} {q['stem'][:110].strip()}…\n    picked {', '.join(LETTERS[i] for i in x['picked'])}, "
+                print(f"  {q['task']} {q['stem'][:110].strip()}…\n    picked {', '.join(LETTERS[i] for i in x['picked']) or 'nothing'}, "
                       f"correct {', '.join(LETTERS[i] for i in sorted(q['answer']))}")
         worst = min(rows, key=lambda r: r[:2])[2]
         print(f"\nNext: coach.py study {s['exam']} --domain {worst['id']}, then practise that domain. "

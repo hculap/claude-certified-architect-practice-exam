@@ -21,22 +21,140 @@
     {
      "id": "1.1",
      "name": "Multi-Agent Orchestration",
-     "notes": []
+     "notes": [
+      {
+       "text": "Unless it is a fork, a subagent starts with an empty conversation and never sees the parent's chat or system prompt. Write every decision, limit and file path it needs into the prompt that launches it; terms agreed earlier in the parent session do not travel by themselves.",
+       "questions": [
+        25
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/subagents"
+       ]
+      },
+      {
+       "text": "Let code check each worker's status before results are merged. A subagent that failed or hit its turn limit can still hand back partial output that reads like a finished answer, so retry it or label the gap; asking the model to spot incomplete work is no guarantee.",
+       "questions": [
+        22
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/subagents",
+        "https://code.claude.com/docs/en/sub-agents"
+       ]
+      },
+      {
+       "text": "Check each custom tool call’s permission outcome before executing it. Give pending approvals a deadline and an escalation path. With asynchronous tools, other work can continue while approval is pending, so handle each request when its event arrives.",
+       "questions": [
+        55
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/managed-agents/permission-policies"
+       ]
+      }
+     ]
     },
     {
      "id": "1.2",
      "name": "Durable Execution and State Management",
-     "notes": []
+     "notes": [
+      {
+       "text": "Save the model's response before running the tools it requests, and use the tool call's id as the idempotency key for side effects. A worker that resumes from an older point asks the model again and gets a new id, so the duplicate goes unnoticed.",
+       "questions": [
+        8
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+        "https://www.anthropic.com/engineering/multi-agent-research-system"
+       ]
+      },
+      {
+       "text": "Store agent state outside the container. Session transcripts, memory files and working files sit on local disk by default and are lost on restart. A shared session store brings back the transcripts only, so files need a mounted volume or object storage of their own.",
+       "questions": [],
+       "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/hosting",
+        "https://code.claude.com/docs/en/agent-sdk/session-storage"
+       ]
+      },
+      {
+       "text": "File checkpointing in the Agent SDK follows edits made with the file tools in the main conversation. It does not reliably undo shell commands or subagent edits, and it never rewinds the conversation. Commit to git before each risky step and reset to that commit on failure.",
+       "questions": [
+        52
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/file-checkpointing"
+       ]
+      }
+     ]
     },
     {
      "id": "1.3",
      "name": "Architecture Selection at Scale",
-     "notes": []
+     "notes": [
+      {
+       "text": "Match the pattern to how predictable the work is: a fixed workflow for known steps, an orchestrator with workers when the input decides the subtasks, an open-ended agent when the path cannot be planned. Lengthening a fixed list still misses the cases nobody listed.",
+       "questions": [
+        46,
+        28
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/building-effective-agents"
+       ]
+      },
+      {
+       "text": "Prefer multiple agents when substantial work can proceed in parallel and the benefit justifies the extra tokens. Agents can coordinate dependent tasks, but a single session is usually more efficient when most steps share context or must run sequentially.",
+       "questions": [],
+       "sources": [
+        "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "https://code.claude.com/docs/en/agent-teams"
+       ]
+      },
+      {
+       "text": "Compliance can settle the harness choice, so check every component in the feature eligibility table. Claude Managed Agents removes harness upkeep for long-running work but is not eligible for HIPAA. Your own Messages API loop with client-side memory keeps storage and retention under your control.",
+       "questions": [
+        1,
+        28
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+        "https://platform.claude.com/docs/en/managed-agents/overview"
+       ]
+      }
+     ]
     },
     {
      "id": "1.4",
      "name": "Context and Memory Architecture",
-     "notes": []
+     "notes": [
+      {
+       "text": "Compaction at a token threshold runs inside the request that crosses it, so that turn waits for the summary. If replies must start quickly, request compaction in the background while there is room and swap the summary in later. Moving the threshold only changes which turn waits.",
+       "questions": [
+        58
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/compaction",
+        "https://platform.claude.com/docs/en/build-with-claude/compaction-background"
+       ]
+      },
+      {
+       "text": "A summary can drop details, so facts that must hold all session belong in memory that the agent writes at once and reads back later. For bulky intermediate results, let code aggregate them through programmatic tool calling, so that only the outcome enters the context.",
+       "questions": [
+        60
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling"
+       ]
+      },
+      {
+       "text": "To add a rule partway through a session, append a system message, on a model that supports one. The cached prefix stays valid and the rule keeps operator priority. Editing the top-level system prompt breaks the cache, and text in a user turn carries only the end user's authority.",
+       "questions": [
+        68
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -53,22 +171,141 @@
     {
      "id": "2.1",
      "name": "Reliability Engineering for Claude Services",
-     "notes": []
+     "notes": [
+      {
+       "text": "Set timeouts and retries by how long the answer stays useful. The Python SDK's defaults, ten minutes for non-streaming calls and two retries, suit long jobs. An interactive feature needs a short deadline and a fallback, because late retries hold workers for answers nobody uses.",
+       "questions": [
+        10
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python"
+       ]
+      },
+      {
+       "text": "Backoff and retries absorb brief errors. In a longer outage, use a circuit breaker that sends traffic to a tested fallback and probes for recovery. Retrying each request against the failing service first only adds delay and load.",
+       "questions": [
+        45
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/api/errors",
+        "https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python"
+       ]
+      },
+      {
+       "text": "HTTP 200 does not prove that a stream succeeded: an error event can arrive midway, and the SDK does not retry it. Treat output as complete only after message_stop and a check of the stop reason; otherwise retry or resume instead of saving partial text.",
+       "questions": [
+        47
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/streaming",
+        "https://platform.claude.com/docs/en/api/errors"
+       ]
+      }
+     ]
     },
     {
      "id": "2.2",
      "name": "Scale and Throughput Management",
-     "notes": []
+     "notes": [
+      {
+       "text": "Find the limit that binds before you act; response headers show what remains for requests, input tokens and output tokens separately. Caching relieves only the input limit, lowering max_tokens frees no output capacity, and new workspaces cannot raise the organization's total.",
+       "questions": [
+        49
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/api/rate-limits"
+       ]
+      },
+      {
+       "text": "Send work that can wait to the Message Batches API, which has its own limits and costs half as much. Match results by custom_id, since they may come back in any order. Resend expired and server-error items unchanged, but correct invalid requests first.",
+       "questions": [
+        17,
+        49
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+        "https://platform.claude.com/docs/en/api/rate-limits"
+       ]
+      },
+      {
+       "text": "When tenants experience delays despite available API capacity, inspect queue order and worker utilization. If one tenant’s backlog monopolizes workers, use separate tenant queues, fair scheduling and concurrency caps. Raising API limits alone will leave that scheduling problem intact.",
+       "questions": [
+        42
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/api/rate-limits",
+        "https://platform.claude.com/docs/en/manage-claude/workspaces"
+       ]
+      }
+     ]
     },
     {
      "id": "2.3",
      "name": "Production MCP and Change Management",
-     "notes": []
+     "notes": [
+      {
+       "text": "Release prompts and models as fixed versions, record the version on every trace and shift traffic gradually while comparing live metrics. Let running sessions finish on the version they began with. Passing offline tests does not replace this, because some regressions appear only in production.",
+       "questions": [
+        23,
+        66
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/april-23-postmortem",
+        "https://www.anthropic.com/engineering/multi-agent-research-system"
+       ]
+      },
+      {
+       "text": "An MCP server must accept only tokens issued for it and must not forward a client's token to another service, so a gateway obtains a separate token for each server. Short lifetimes and logging limit or reveal theft, yet a stolen shared token still opens everything.",
+       "questions": [
+        53
+       ],
+       "sources": [
+        "https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization",
+        "https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices"
+       ]
+      },
+      {
+       "text": "A gateway that applies policy from MCP headers relies on the server to compare those headers with the body. Have the server reject mismatches, and have the gateway refuse requests whose protocol version is missing or predates that rule, or a false header walks past the policy.",
+       "questions": [
+        70
+       ],
+       "sources": [
+        "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+       ]
+      }
+     ]
     },
     {
      "id": "2.4",
      "name": "Retrieval and Knowledge Grounding at Scale",
-     "notes": []
+     "notes": [
+      {
+       "text": "Find the failing stage before changing anything: was the right passage retrieved, and did it carry enough context to be read correctly? Retrieving more chunks or changing the embedding model repairs neither a chunk cut off from its context nor a query that makes sense only inside the conversation.",
+       "questions": [
+        31,
+        62
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/contextual-retrieval"
+       ]
+      },
+      {
+       "text": "Use a precomputed index when answers must be fast and sit in one passage. Use an agent with search tools when an answer must be pieced together from linked documents and users can wait, because exploring at runtime is slower but can follow leads that a single retrieval misses.",
+       "questions": [
+        26
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+       ]
+      },
+      {
+       "text": "Combine embeddings with BM25, because semantic search can miss exact identifiers and error codes, then rerank so that only the best chunks reach the prompt. If the whole knowledge base fits comfortably in the context window, a cached prompt is simpler than building retrieval.",
+       "questions": [],
+       "sources": [
+        "https://www.anthropic.com/engineering/contextual-retrieval"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -85,17 +322,96 @@
     {
      "id": "3.1",
      "name": "Telemetry and Instrumentation",
-     "notes": []
+     "notes": [
+      {
+       "text": "Trace context has to travel with the work. When a step crosses a queue or a service boundary, pass the W3C trace context in the message so that the next span joins the same trace. A shared id makes spans searchable but gives no nesting or timing.",
+       "questions": [
+        20
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
+        "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api"
+       ]
+      },
+      {
+       "text": "Spans hold metadata only by default: ids, timing, status and token counts, which covers most debugging. Turn on full content only after checking your data policy, because prompts then live under the observability platform's retention, and zero data retention with Anthropic does not reach that copy.",
+       "questions": [
+        34
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/manage-claude/opentelemetry",
+        "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api"
+       ]
+      },
+      {
+       "text": "If an answer may have to be justified later, log the ordered list of documents sent and an immutable version of each. A citation points to a position in that one request, so repeating the search after the sources have changed cannot reproduce the evidence.",
+       "questions": [
+        24
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/citations"
+       ]
+      }
+     ]
     },
     {
      "id": "3.2",
      "name": "Production Monitoring and Alerting",
-     "notes": []
+     "notes": [
+      {
+       "text": "Measure what the user finally receives, after retries. Truncated and refused responses arrive as HTTP 200, so status codes miss them. Count only complete, usable answers as good and alert when failures use up the error budget too quickly, not on each upstream blip.",
+       "questions": [
+        40
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+        "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback"
+       ]
+      },
+      {
+       "text": "Tag metrics with cohort, model and prompt version, and compare a canary with its control over the same period. A regression in a small slice nearly disappears in a blended average, and tightening the global threshold mostly produces false alarms.",
+       "questions": [
+        27
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/april-23-postmortem"
+       ]
+      },
+      {
+       "text": "Build spend and key-misuse alerts on the Usage and Cost Analytics API, which reports usage per API key with a delay of hours. Traces are no accounting record: delivery is best effort, and callers can turn sampling off, which leaves no spans at all.",
+       "questions": [
+        59
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api",
+        "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api"
+       ]
+      }
+     ]
     },
     {
      "id": "3.3",
      "name": "Trace Analysis at Scale",
-     "notes": []
+     "notes": [
+      {
+       "text": "Compare failure rates using each cohort’s request count as the denominator. Then stratify by other relevant attributes. If an association disappears within those groups, investigate differences in cohort composition before treating the original attribute as a cause.",
+       "questions": [
+        15
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/manage-claude/opentelemetry"
+       ]
+      },
+      {
+       "text": "When every failure must be retained, record all requests and decide which traces to keep after completion. Preserve failures and a uniform random sample of all traffic. Use the representative sample to estimate failure rates across cohorts.",
+       "questions": [
+        61
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/manage-claude/opentelemetry/api"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -112,12 +428,78 @@
     {
      "id": "4.1",
      "name": "Complex Failure Diagnosis",
-     "notes": []
+     "notes": [
+      {
+       "text": "Follow a wrong answer back to the first stage whose output was wrong, and fix that stage. When ingestion lost a document or a tool hid an outage, the model reasoned correctly on bad input, so prompt rules and reranking only cover up the cause.",
+       "questions": [
+        3,
+        5
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/citations",
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+       ]
+      },
+      {
+       "text": "Return a failed tool call with `is_error` set to true and explain what went wrong. Reporting an empty success can make an outage look like a genuine absence of records, preventing the model from recognizing that evidence is missing.",
+       "questions": [
+        5
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
+        "https://www.anthropic.com/engineering/writing-tools-for-agents"
+       ]
+      },
+      {
+       "text": "Diagnose intermittent failures by replaying recorded tool responses and running repeated trials with the same configuration. Once the inputs are controlled, vary one factor at a time. Comparing models against changing live data makes the cause of any difference unclear.",
+       "questions": [
+        54
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/multi-agent-research-system",
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      }
+     ]
     },
     {
      "id": "4.2",
      "name": "Incident Response and Learning Loops",
-     "notes": []
+     "notes": [
+      {
+       "text": "Contain an incident before completing the investigation. When errors implicate a recent release, roll back the affected change. If a feature flag isolates the failing cohort, use it to preserve beneficial behavior elsewhere while investigating the cause.",
+       "questions": [
+        48,
+        51
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/a-postmortem-of-three-recent-issues",
+        "https://platform.claude.com/docs/en/api/errors"
+       ]
+      },
+      {
+       "text": "Monitor refusals separately because they can arrive as successful HTTP or batch responses. Remove or rephrase the declined turn, or clear the history. Where the refusal category permits fallback, retry on an eligible alternative model and continue with the model that answered.",
+       "questions": [
+        13,
+        67
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback",
+        "https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses",
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals"
+       ]
+      },
+      {
+       "text": "Turn production incidents into regression cases and add monitoring that would have exposed the failure. A large evaluation suite can still miss a failure pattern absent from its examples, so supplement offline testing with production signals and transcript review.",
+       "questions": [
+        13,
+        48
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -134,17 +516,104 @@
     {
      "id": "5.1",
      "name": "Evaluation System Design",
-     "notes": []
+     "notes": [
+      {
+       "text": "Grade the result an agent produces, not the exact order of its tool calls, because agents find valid routes the test author did not expect. Add a separate assertion for any step that policy requires, since an end-state check alone passes runs that skipped it.",
+       "questions": [
+        29
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      },
+      {
+       "text": "Give each trial a fresh environment. Files, tables or caches left by earlier runs can raise or lower the score with no change in the agent. Shuffling the tasks or telling the agent to ignore leftovers does not remove the contamination.",
+       "questions": [
+        2
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      },
+      {
+       "text": "Score a retrieval system stage by stage: did search find the right passage, is each claim supported by it, and is the answer correct? Correctness alone hides a broken retriever when general knowledge happens to match, and counting citations does not show support.",
+       "questions": [
+        64
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+        "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+       ]
+      }
+     ]
     },
     {
      "id": "5.2",
      "name": "LLM-as-Judge Engineering",
-     "notes": []
+     "notes": [
+      {
+       "text": "Before a judge gates releases, compare it with human labels and report agreement on passes and on failures separately. When failures are rare, overall agreement looks high even for a judge that misses most of them, and collecting more labels only makes that misleading number more precise.",
+       "questions": [
+        6
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      },
+      {
+       "text": "Write judge criteria as concrete pass/fail conditions and grade each dimension in its own call. Vague or bundled scores reward surface traits such as length. If trained people disagree on a criterion, rewrite it first; a stronger model or more raters leave the ambiguity in place.",
+       "questions": [
+        18,
+        33
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+        "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+       ]
+      },
+      {
+       "text": "Use deterministic checks for requirements that code can verify. Structured outputs constrain successful responses to a supported schema, but check the stop reason before parsing and validate any unenforced constraints separately. A quality judge can overlook failures that break downstream processing.",
+       "questions": [
+        65
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      }
+     ]
     },
     {
      "id": "5.3",
      "name": "Online Quality Measurement",
-     "notes": []
+     "notes": [
+      {
+       "text": "Sample live conversations where failures can actually occur: include replies from every turn position and show the judge the whole history up to the reply it grades. A bigger sample or a stronger judge aimed at the wrong turns keeps the same blind spot.",
+       "questions": [
+        38
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      },
+      {
+       "text": "Choose an online metric that rewards the right outcome, including a correct handoff to a person, and pair it with a guardrail on the costliest error. Share of questions answered rewards guessing, and user ratings miss mistakes that users cannot recognize.",
+       "questions": [
+        50
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+        "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests"
+       ]
+      },
+      {
+       "text": "Give each method its own job. Automated evals screen every change before release, production monitoring shows drift and failures nobody anticipated, and A/B tests measure the effect of a significant change on users. A pass offline says little about traffic that the test set does not represent.",
+       "questions": [],
+       "sources": [
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -161,12 +630,71 @@
     {
      "id": "6.1",
      "name": "Cost Architecture at Scale",
-     "notes": []
+     "notes": [
+      {
+       "text": "Enforce tenant budgets in the request path: read token usage from each response, price it, debit that tenant and refuse the next call once the balance is gone. Periodic reconciliation reacts too late, and a token cap per request does not limit how many requests arrive.",
+       "questions": [
+        32
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+        "https://platform.claude.com/docs/en/api/rate-limits"
+       ]
+      },
+      {
+       "text": "Compare routing strategies by expected cost per completed task at the required quality. Add the first model’s cost to the escalation probability times the stronger model’s cost. Route directly to the stronger model whenever that combined cost exceeds a direct call.",
+       "questions": [
+        44
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence"
+       ]
+      },
+      {
+       "text": "Forecast cost from usage.output_tokens, which includes thinking at full length. Counting the visible text or the thinking summary underestimates the bill, hiding the thinking does not lower it, and prompt caching reduces the price of input only.",
+       "questions": [
+        36
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/build-with-claude/thinking/pricing",
+        "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+       ]
+      }
+     ]
     },
     {
      "id": "6.2",
      "name": "Latency Engineering",
-     "notes": []
+     "notes": [
+      {
+       "text": "When the caller needs the complete result, generate fewer output tokens: request only the fields you use, through structured outputs. Streaming shows the first words sooner but does not finish sooner, and a low max_tokens cuts the answer off instead of making it concise.",
+       "questions": [
+        63
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency",
+        "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+       ]
+      },
+      {
+       "text": "Run independent read-only tool calls in parallel, and hold calls with side effects or dependencies until the results they need arrive. Return all the results in one user message, because splitting them over several messages makes Claude request fewer parallel calls later.",
+       "questions": [
+        39
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use"
+       ]
+      },
+      {
+       "text": "Tool input normally streams one finished parameter at a time, so a long value appears only when it is complete. Set eager_input_streaming on that tool to receive fragments as they are written, and guard the parse, since these fragments are not validated and can be cut off.",
+       "questions": [
+        4
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -183,17 +711,109 @@
     {
      "id": "7.1",
      "name": "Runtime Guardrail Systems",
-     "notes": []
+     "notes": [
+      {
+       "text": "Limit what agent-written code can reach instead of filtering what it says. Run it in an isolated environment with no standing credentials and an outbound allowlist, and restrict files as well as network. Blocklists and prompt rules leave the route open to a rephrased command.",
+       "questions": [
+        14
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/claude-code-sandboxing",
+        "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+       ]
+      },
+      {
+       "text": "Reserve human approval for actions that cannot be undone, and show the reviewer the details that signal risk. Approving every call trains people to click without reading. A model classifier cuts the number of prompts but does not replace careful review of high-stakes actions.",
+       "questions": [
+        19
+       ],
+       "sources": [
+        "https://www.anthropic.com/engineering/claude-code-sandboxing",
+        "https://www.anthropic.com/engineering/claude-code-auto-mode"
+       ]
+      },
+      {
+       "text": "Keep sensitive data out at the source: a tool returns only what this user and task need. An output filter is a second layer, and changing its threshold trades missed leaks for blocked good replies, so measure both error rates on labeled examples.",
+       "questions": [
+        9
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+        "https://www.anthropic.com/engineering/claude-code-auto-mode"
+       ]
+      }
+     ]
     },
     {
      "id": "7.2",
      "name": "Threat Defense and Adversarial Testing for Agentic Systems",
-     "notes": []
+     "notes": [
+      {
+       "text": "Assume that some injected instruction succeeds. Screening content and prompt rules lower the odds; what limits the damage is an agent with few tools, no unneeded secrets and closed exits. The reply is an exit too, so restrict the outside hosts from which a chat client loads links and images.",
+       "questions": [
+        7,
+        35
+       ],
+       "sources": [
+        "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks",
+        "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise"
+       ]
+      },
+      {
+       "text": "Treat an MCP server's tool names and descriptions as instructions the model reads, and as content that can change after approval. Compare them with the reviewed copy and block any difference. A single review misses later changes, and pinning the package version alone does not cover them.",
+       "questions": [
+        35
+       ],
+       "sources": [
+        "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security"
+       ]
+      },
+      {
+       "text": "Prefer stdio for a local MCP server that a single client uses, because nothing then listens on a port. Binding to 127.0.0.1 still leaves the server reachable from local processes and, through the browser, from websites, so an HTTP server needs both authentication and Origin checks.",
+       "questions": [
+        37
+       ],
+       "sources": [
+        "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security",
+        "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio",
+        "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+       ]
+      }
+     ]
     },
     {
      "id": "7.3",
      "name": "Identity, Secrets, and Audit at Scale",
-     "notes": []
+     "notes": [
+      {
+       "text": "Write one structured event for each privileged action, with requester, approver, session or trace id and exact arguments, and keep it where the agent has no write access. Free text in a log the agent can edit is weak evidence, and linking an action to a person does not require full transcripts.",
+       "questions": [
+        57
+       ],
+       "sources": [
+        "https://modelcontextprotocol.io/specification/2025-11-25/server/tools",
+        "https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices"
+       ]
+      },
+      {
+       "text": "Replace static API keys with Workload Identity Federation: a workload exchanges its own identity token for a short-lived one bound to a named service account, which also makes its use auditable. For other credentials, let a proxy outside the agent's environment add them, so the agent never sees them.",
+       "questions": [],
+       "sources": [
+        "https://platform.claude.com/docs/en/manage-claude/workload-identity-federation",
+        "https://code.claude.com/docs/en/agent-sdk/secure-deployment"
+       ]
+      },
+      {
+       "text": "In the Agent SDK, allowed_tools pre-approves tools but leaves the others available, and bypassPermissions approves nearly everything. For an unattended agent, use dontAsk to refuse calls that would otherwise need approval, and remove a tool by its bare name in disallowed_tools, because rules on command patterns are easy to sidestep.",
+       "questions": [
+        69
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/agent-sdk/permissions",
+        "https://code.claude.com/docs/en/permissions"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -210,22 +830,104 @@
     {
      "id": "8.1",
      "name": "Parallel Agent Orchestration for Engineering Work",
-     "notes": []
+     "notes": [
+      {
+       "text": "Divide parallel work into independent slices with similar expected runtimes and minimal file overlap. Land shared changes before branching. The slowest concurrent task can delay completion, so balance estimated effort and dependencies instead of relying on file counts alone.",
+       "questions": [
+        16,
+        43
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/worktrees",
+        "https://code.claude.com/docs/en/agents"
+       ]
+      },
+      {
+       "text": "Worktrees isolate file edits, not databases or other shared services, so give each session its own test resources instead of rerunning failed tests. Passing alone is not enough either: test the merged result of the branches, because separate changes can break each other.",
+       "questions": [
+        16,
+        43
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/worktrees"
+       ]
+      }
+     ]
     },
     {
      "id": "8.2",
      "name": "Verification and AI Code Review Operations",
-     "notes": []
+     "notes": [
+      {
+       "text": "Route changes to human review by facts the author cannot restate, such as the paths and file types in the diff. A risk label from the agent that wrote the change, or from another model, is only a judgment, and an audit after the merge finds its mistakes too late.",
+       "questions": [
+        11
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/code-review"
+       ]
+      },
+      {
+       "text": "Let an AI reviewer replace a human only for the kinds of change where it has shown high recall on defects people caught, and audit a random sample afterwards. Precision tells you about false alarms, not about what it missed, and an empty review does not prove correct code.",
+       "questions": [
+        21
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/code-review",
+        "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+       ]
+      }
+     ]
     },
     {
      "id": "8.3",
      "name": "Unattended and Event-Driven Agent Operations",
-     "notes": []
+     "notes": [
+      {
+       "text": "A session-based `/loop` skips intervals missed while offline but can fire once after a busy period. Cloud scheduled tasks run under an individual account. For team-owned automation, use CI with organization-controlled credentials that remain available when the creator leaves.",
+       "questions": [
+        41
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/scheduled-tasks",
+        "https://code.claude.com/docs/en/routines",
+        "https://code.claude.com/docs/en/github-actions"
+       ]
+      },
+      {
+       "text": "Before a run goes unattended, give it an end state it can prove in its own output, such as a passing test command, plus a cap on turns or spend and narrow permissions. A person still approves whatever cannot be taken back, because nobody corrects a wrong assumption midway.",
+       "questions": [],
+       "sources": [
+        "https://code.claude.com/docs/en/best-practices",
+        "https://code.claude.com/docs/en/goal"
+       ]
+      }
+     ]
     },
     {
      "id": "8.4",
      "name": "Organization-Wide Coding Agent Configuration",
-     "notes": []
+     "notes": [
+      {
+       "text": "Put company policy in managed settings, which a developer's own files cannot override; a gateway address in user settings is only a default. To keep every session on the gateway, restrict allowedProviders there and set the gateway URL in the same managed file.",
+       "questions": [
+        30
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/llm-gateway",
+        "https://code.claude.com/docs/en/managed-settings"
+       ]
+      },
+      {
+       "text": "Match an MCP allowlist on server URL or command, because a server name is a label that any user can assign. Allowlists from all settings levels merge, so also turn on allowManagedMcpServersOnly in managed settings, or developers can widen the list from their own files.",
+       "questions": [
+        56
+       ],
+       "sources": [
+        "https://code.claude.com/docs/en/managed-mcp"
+       ]
+      }
+     ]
     }
    ]
   }
