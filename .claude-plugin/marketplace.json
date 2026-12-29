@@ -1,0 +1,15 @@
+{
+  "name": "cert-coach",
+  "description": "Cert Coach: a free, unofficial study coach for the five Claude certification exams.",
+  "owner": {
+    "name": "Szymon Paluch",
+    "url": "https://szymonpaluch.com"
+  },
+  "plugins": [
+    {
+      "name": "cert-coach",
+      "source": "./",
+      "description": "Free, unofficial study coach for the five Claude certification exams."
+    }
+  ]
+}

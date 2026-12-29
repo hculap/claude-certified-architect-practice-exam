@@ -1,0 +1,509 @@
+#!/usr/bin/env python3
+"""Cert Coach: free, unofficial practice for the five Claude certification exams.
+
+  coach.py exams                              the exams, their domains and question counts
+  coach.py study EXAM [--domain N|--task N.M] notes, study steps and sources for a topic
+  coach.py start EXAM [--mode M] [--count N] [--domain N]
+                                              start a set and print its first question
+                                              modes: diagnostic, practice (default), review, mock
+  coach.py next                               print the current question (never its key)
+  coach.py answer B      (or: answer A,C)     grade it; in a mock, only record it
+  coach.py finish                             close the set and print the summary
+  coach.py status [EXAM]                      progress by domain, reviews due, readiness
+  coach.py plan EXAM --date YYYY-MM-DD        a day-by-day plan up to the exam
+  coach.py export | import FILE | reset EXAM --yes
+  coach.py quiet [--off]                      hide (or show) the line about who makes this
+
+Progress is one JSON file, ~/.cert-coach/progress.json (CERT_COACH_HOME moves the folder). Nothing is sent anywhere.
+Python 3.8+, standard library only.
+"""
+import argparse
+import json
+import os
+import random
+import sys
+import tempfile
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+HOME = Path(os.environ.get("CERT_COACH_HOME") or Path.home() / ".cert-coach")
+STATE = HOME / "progress.json"
+LETTERS = "ABCDEFGH"
+GAPS = (1, 3, 7, 16, 35)          # days until a question comes back, by how many times in a row it went right
+MODES = ("diagnostic", "practice", "review", "mock")
+MIN_FOR_LINE = 5                  # answers in a set before the summary names who makes the coach
+MADE_BY = ("Cert Coach is free and unofficial. It is made by the Certified AI Consultant Program, whose members sit these exams "
+           "through its partner organisation. Applying is free: https://szymonpaluch.com/go/coach")
+
+
+def fail(message):
+    raise SystemExit(f"cert-coach: {message}")
+
+
+def today():
+    return date.fromisoformat(os.environ["CERT_COACH_TODAY"]) if os.environ.get("CERT_COACH_TODAY") else date.today()
+
+
+def exam_ids():
+    return sorted(p.stem for p in (DATA / "questions").glob("*.json"))
+
+
+def load(kind, exam):
+    return json.loads((DATA / kind / f"{exam}.json").read_text(encoding="utf-8"))
+
+
+def exam_id(text):
+    known = exam_ids()
+    wanted = (text or "").strip().lower()
+    if wanted not in known:
+        fail(f"unknown exam {text!r}. Use one of: {', '.join(known)}")
+    return wanted
+
+
+# ---- progress ---------------------------------------------------------------------------------
+
+def read_state():
+    if not STATE.exists():
+        return {"version": 1, "exams": {}, "set": None}
+    try:
+        state = json.loads(STATE.read_text(encoding="utf-8"))
+    except ValueError:
+        fail(f"{STATE} is not valid JSON. Move it away to start fresh.")
+    return check_state(state)
+
+
+def check_state(state):
+    if not isinstance(state, dict) or state.get("version") != 1 or not isinstance(state.get("exams"), dict):
+        fail("this is not a Cert Coach progress file")
+    state.setdefault("set", None)
+    return state
+
+
+def write_state(state):
+    HOME.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=str(HOME), suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, STATE)
+
+
+def exam_state(state, exam):
+    return state["exams"].setdefault(exam, {"answers": {}, "sets": []})
+
+
+def record(progress, n, right):
+    a = progress["answers"].setdefault(str(n), {"seen": 0, "right": 0, "streak": 0})
+    a["seen"] += 1
+    a["right"] += right
+    a["streak"] = a["streak"] + 1 if right else 0
+    a["last"] = bool(right)
+    a["due"] = (today() + timedelta(days=GAPS[min(a["streak"], len(GAPS) - 1)] if right else 1)).isoformat()
+
+
+def due(progress):
+    return [int(n) for n, a in progress["answers"].items() if a["due"] <= today().isoformat()]
+
+
+def domain_stats(bank, progress):
+    """{domain: (questions in the bank, answered, right on the last try)}"""
+    out = {}
+    for q in bank["questions"]:
+        total, seen, right = out.get(q["domain"], (0, 0, 0))
+        a = progress["answers"].get(str(q["n"]))
+        out[q["domain"]] = (total + 1, seen + bool(a), right + bool(a and a["last"]))
+    return out
+
+
+# ---- choosing questions -----------------------------------------------------------------------
+
+def share(weights, count):
+    """Split `count` over the keys of `weights` in proportion (largest remainder)."""
+    total = sum(weights.values()) or 1
+    exact = {k: count * w / total for k, w in weights.items()}
+    out = {k: int(v) for k, v in exact.items()}
+    for k in sorted(exact, key=lambda k: out[k] - exact[k])[:count - sum(out.values())]:
+        out[k] += 1
+    return out
+
+
+def need(topics, stats):
+    """How much each domain deserves: its weight in the exam times how often answers there go wrong."""
+    out = {}
+    for d in topics["domains"]:
+        _, seen, right = stats.get(d["id"], (0, 0, 0))
+        out[d["id"]] = d["weight"] * (1 - (right + 1) / (seen + 2))
+    return out
+
+
+def pick(bank, topics, progress, mode, count, domain, rng):
+    pool = [q for q in bank["questions"] if domain is None or q["domain"] == domain]
+    if not pool:
+        fail(f"no questions in domain {domain}")
+    if mode == "mock":
+        numbers = [q["n"] for q in pool]
+        rng.shuffle(numbers)
+        return numbers
+    waiting = set(due(progress))
+    if mode == "review":
+        wrong = {int(n) for n, a in progress["answers"].items() if not a["last"]}
+        numbers = [q["n"] for q in pool if q["n"] in waiting | wrong]
+        rng.shuffle(numbers)
+        return numbers[:count]
+    count = min(count, len(pool))
+
+    def order(q):  # unseen first, then the ones answered wrong, then the longest waiting
+        a = progress["answers"].get(str(q["n"]))
+        return (0, "") if a is None else (1, "") if not a["last"] else (2, a["due"])
+    rng.shuffle(pool)
+    pool.sort(key=order)
+    chosen = []
+    if mode == "practice":
+        chosen = [q["n"] for q in pool if q["n"] in waiting][:count // 3]
+    if mode == "diagnostic":
+        domains = {d["id"]: d["weight"] for d in topics["domains"] if domain in (None, d["id"])}
+        each = 1 if count >= len(domains) else 0
+        quota = {k: each + v for k, v in share(domains, count - each * len(domains)).items()}
+    else:
+        stats = domain_stats(bank, progress)
+        quota = share({k: v for k, v in need(topics, stats).items() if domain in (None, k)}, count - len(chosen))
+    for k, wanted in quota.items():
+        chosen += [q["n"] for q in pool if q["domain"] == k and q["n"] not in chosen][:wanted]
+    chosen += [q["n"] for q in pool if q["n"] not in chosen][:count - len(chosen)]
+    rng.shuffle(chosen)
+    return chosen
+
+
+# ---- printing ---------------------------------------------------------------------------------
+
+def current(state):
+    s = state["set"]
+    if not s:
+        fail("no set is running. Begin with: coach.py start EXAM")
+    bank = load("questions", s["exam"])
+    return s, bank, {q["n"]: q for q in bank["questions"]}
+
+
+def show_question(s, bank, by_n, topics=None):
+    i = len(s["answers"])
+    if i >= len(s["questions"]):
+        print("All questions in this set are answered. Next: coach.py finish")
+        return
+    q = by_n[s["questions"][i]]
+    topics = topics or load("topics", s["exam"])
+    name = next(d["name"] for d in topics["domains"] if d["id"] == q["domain"])
+    print(f"Question {i + 1} of {len(s['questions'])} · {bank['code']} · Domain {q['domain']}: {name}")
+    if s["mode"] == "mock":
+        used = int((datetime.now() - datetime.fromisoformat(s["started"])).total_seconds() // 60)
+        print(f"Time used: {used} of {bank['minutes']} minutes")
+    if q["scenario"]:
+        print(f"Scenario: {q['scenario']}")
+    print(f"\n{q['stem']}\n")
+    for letter, option in zip(LETTERS, q["options"]):
+        print(f"{letter}) {option}")
+    if len(q["answer"]) > 1:
+        print(f"\nSelect {len(q['answer'])}. It counts only when every pick is right.")
+    print("\n[Show this to the user and wait for their answer. Then: coach.py answer <letters>]")
+
+
+def percent(right, seen):
+    return f"{round(100 * right / seen)}%" if seen else "–"
+
+
+def readiness(topics, stats):
+    seen = sum(s for _, s, _ in stats.values())
+    total = sum(t for t, _, _ in stats.values())
+    known = [d for d in topics["domains"] if stats.get(d["id"], (0, 0, 0))[1]]
+    if not known:
+        return None, "nothing answered yet: start with a diagnostic set"
+    score = sum(d["weight"] * stats[d["id"]][2] / stats[d["id"]][1] for d in known) / sum(d["weight"] for d in known)
+    thin = [d["id"] for d in topics["domains"] if stats.get(d["id"], (0, 0, 0))[1] < 3]
+    if seen < total / 2 or thin:
+        return score, "too early to tell: answer at least half of the bank and three questions in every domain"
+    weak = [str(d["id"]) for d in known if stats[d["id"]][2] / stats[d["id"]][1] < 0.7]
+    if score >= 0.8 and not weak:
+        return score, "on track: confirm it with a full timed mock"
+    return score, "keep going" + (f": work on domain {', '.join(weak)}" if weak else ": aim for 80% or more")
+
+
+# ---- commands ---------------------------------------------------------------------------------
+
+def cmd_exams(a):
+    for exam in exam_ids():
+        bank, topics = load("questions", exam), load("topics", exam)
+        print(f"{exam}  {bank['name']} ({bank['code']}): {len(bank['questions'])} questions, "
+              f"{sum(len(d['tasks']) for d in topics['domains'])} topics. Guide: {bank['guide']['edition']}")
+        for d in topics["domains"]:
+            print(f"    {d['id']}. {d['name']} ({d['weight']:g}%)")
+
+
+def cmd_study(a):
+    topics = load("topics", exam_id(a.exam))
+    domain = int(a.task.split(".")[0]) if a.task else a.domain
+    chosen = [d for d in topics["domains"] if domain in (None, d["id"])]
+    if not chosen or (a.task and all(t["id"] != a.task for t in chosen[0]["tasks"])):
+        fail("no such topic. See: coach.py study EXAM")
+    print(f"{topics['name']} ({topics['code']}). Official guide, {topics['guide']['edition']}: {topics['guide']['url']}")
+    for d in chosen:
+        print(f"\n## {d['id']}. {d['name']} ({d['weight']:g}% of the exam)")
+        for t in d["tasks"]:
+            if a.task and t["id"] != a.task:
+                continue
+            print(f"\n{t['id']} {t['name']}")
+            if domain is None:
+                continue
+            for note in t["notes"]:
+                print(f"- {note['text']}\n  Sources: {' '.join(note['sources'])}")
+        if domain is not None and not a.task:
+            print("\nStudy steps")
+            for i, step in enumerate(d["study"], 1):
+                print(f"{i}. {step}")
+    if domain is None:
+        print("\n[Notes for one domain: coach.py study EXAM --domain N]")
+
+
+def cmd_start(a):
+    exam = exam_id(a.exam)
+    state = read_state()
+    if state["set"] and state["set"]["answers"] and not a.discard:
+        s = state["set"]
+        fail(f"a {s['mode']} set for {s['exam']} is open ({len(s['answers'])} of {len(s['questions'])} answered). "
+             "Go on with `next`, close it with `finish`, or drop it with `start ... --discard`")
+    if a.count is not None and a.count < 1:
+        fail("--count must be 1 or more")
+    bank, topics = load("questions", exam), load("topics", exam)
+    if a.domain is not None and a.domain not in {d["id"] for d in topics["domains"]}:
+        fail(f"{exam} has domains 1 to {len(topics['domains'])}")
+    rng = random.Random(a.seed)
+    numbers = pick(bank, topics, exam_state(state, exam), a.mode, a.count or 10, a.domain, rng)
+    if not numbers:
+        print("Nothing to review: no question is due and none was answered wrong.")
+        return
+    state["set"] = {"exam": exam, "mode": a.mode, "questions": numbers, "answers": [],
+                    "started": datetime.now().isoformat(timespec="seconds")}
+    write_state(state)
+    show_question(state["set"], bank, {q["n"]: q for q in bank["questions"]}, topics)
+
+
+def cmd_next(a):
+    s, bank, by_n = current(read_state())
+    show_question(s, bank, by_n)
+
+
+def cmd_answer(a):
+    state = read_state()
+    s, bank, by_n = current(state)
+    if len(s["answers"]) >= len(s["questions"]):
+        fail("every question in this set is answered. Next: coach.py finish")
+    q = by_n[s["questions"][len(s["answers"])]]
+    letters = sorted({c for c in "".join(a.letters).upper() if c.isalnum()})
+    valid = LETTERS[:len(q["options"])]
+    if not letters or any(c not in valid for c in letters):
+        fail(f"answer with letters {valid[0]} to {valid[-1]}")
+    if len(letters) != len(q["answer"]):
+        fail(f"this question takes {len(q['answer'])} answer(s), got {len(letters)}. Nothing was recorded")
+    picked = [LETTERS.index(c) for c in letters]
+    right = picked == sorted(q["answer"])
+    s["answers"].append({"picked": picked, "right": right})
+    record(exam_state(state, s["exam"]), q["n"], right)
+    write_state(state)
+    if s["mode"] == "mock":
+        print("Recorded. A mock gives no feedback until the end.\n")
+        show_question(s, bank, by_n)
+        return
+    key = ", ".join(LETTERS[i] for i in sorted(q["answer"]))
+    print(f"{'Right' if right else 'Wrong'}. Correct: {key}. Picked: {', '.join(letters)}")
+    print(f"\n{q['explanation']}")
+    if q["sources"]:
+        print(f"\nSources: {' '.join(q['sources'])}")
+    print(f"\nTopic {q['task']}. Score so far: {sum(x['right'] for x in s['answers'])} of {len(s['answers'])}")
+    print("[Next: coach.py " + ("next]" if len(s["answers"]) < len(s["questions"]) else "finish]"))
+
+
+def cmd_finish(a):
+    state = read_state()
+    s, bank, by_n = current(state)
+    topics = load("topics", s["exam"])
+    done = [(by_n[n], x) for n, x in zip(s["questions"], s["answers"])]
+    if not done:
+        state["set"] = None
+        write_state(state)
+        print("Set closed. Nothing was answered, so there is no summary.")
+        return
+    right = sum(x["right"] for _, x in done)
+    print(f"{bank['name']} ({bank['code']}) · {s['mode']} · {right} of {len(done)} right ({percent(right, len(done))})")
+    if len(done) < len(s["questions"]):
+        print(f"Closed early: {len(s['questions']) - len(done)} not answered.")
+    if s["mode"] == "mock":
+        used = int((datetime.now() - datetime.fromisoformat(s["started"])).total_seconds() // 60)
+        print(f"Time: {used} minutes, limit {bank['minutes']}.")
+    rows = []
+    for d in topics["domains"]:
+        here = [x["right"] for q, x in done if q["domain"] == d["id"]]
+        if here:
+            rows.append((sum(here) / len(here), -d["weight"], d, sum(here), len(here)))
+            print(f"  {d['id']}. {d['name']} ({d['weight']:g}%): {sum(here)} of {len(here)}")
+    missed = [q for q, x in done if not x["right"]]
+    if missed:
+        names = {t["id"]: t["name"] for d in topics["domains"] for t in d["tasks"]}
+        print("\nTopics to go over")
+        for task in sorted({q["task"] for q in missed}):
+            print(f"  {task} {names[task]}")
+        if s["mode"] == "mock":
+            print("\nMissed questions")
+            for q, x in [(q, x) for q, x in done if not x["right"]]:
+                print(f"  {q['task']} {q['stem'][:110].strip()}…\n    picked {', '.join(LETTERS[i] for i in x['picked'])}, "
+                      f"correct {', '.join(LETTERS[i] for i in sorted(q['answer']))}")
+        worst = min(rows, key=lambda r: r[:2])[2]
+        print(f"\nNext: coach.py study {s['exam']} --domain {worst['id']}, then practise that domain. "
+              "Missed questions come back tomorrow.")
+    progress = exam_state(state, s["exam"])
+    progress["sets"].append({"on": today().isoformat(), "mode": s["mode"], "right": right, "of": len(done)})
+    _, verdict = readiness(topics, domain_stats(bank, progress))
+    print(f"\nReadiness: {verdict}. This is a study estimate, not Anthropic's scoring.")
+    print(f"Full timed mock in the browser: {bank['mock']}?utm_source=cert-coach&utm_medium=summary")
+    if len(done) >= MIN_FOR_LINE and not state.get("quiet") and state.get("line_on") != today().isoformat():
+        print(f"\n{MADE_BY}")
+        state["line_on"] = today().isoformat()
+    state["set"] = None
+    write_state(state)
+
+
+def cmd_status(a):
+    state = read_state()
+    exams = [exam_id(a.exam)] if a.exam else [e for e, p in state["exams"].items() if p["answers"]]
+    if not exams:
+        print("No progress yet. Begin with: coach.py start EXAM --mode diagnostic")
+    for exam in exams:
+        bank, topics = load("questions", exam), load("topics", exam)
+        progress = state["exams"].get(exam, {"answers": {}, "sets": []})
+        stats = domain_stats(bank, progress)
+        score, verdict = readiness(topics, stats)
+        seen = sum(s for _, s, _ in stats.values())
+        print(f"{bank['name']} ({bank['code']}): {seen} of {len(bank['questions'])} questions seen, {len(due(progress))} due for review")
+        for d in topics["domains"]:
+            total, s, r = stats.get(d["id"], (0, 0, 0))
+            print(f"  {d['id']}. {d['name']} ({d['weight']:g}%): {r} of {s} right on the last try ({percent(r, s)}), {total - s} new")
+        if score is not None:
+            print(f"  Weighted by domain: {round(100 * score)}%")
+        print(f"  Readiness: {verdict}. A study estimate, not Anthropic's scoring.")
+        for last in progress["sets"][-3:]:
+            print(f"  {last['on']} {last['mode']}: {last['right']} of {last['of']}")
+        if progress.get("exam_date"):
+            print(f"  Exam date: {progress['exam_date']} ({(date.fromisoformat(progress['exam_date']) - today()).days} days)")
+    s = state["set"]
+    if s:
+        print(f"\nOpen set: {s['mode']}, {s['exam']}, {len(s['answers'])} of {len(s['questions'])} answered. Go on with: coach.py next")
+
+
+def cmd_plan(a):
+    exam = exam_id(a.exam)
+    try:
+        exam_day = date.fromisoformat(a.date)
+    except ValueError:
+        fail("give the date as YYYY-MM-DD")
+    days = (exam_day - today()).days
+    if days < 1:
+        fail("the exam date has to be in the future")
+    state = read_state()
+    bank, topics = load("questions", exam), load("topics", exam)
+    progress = exam_state(state, exam)
+    progress["exam_date"] = exam_day.isoformat()
+    write_state(state)
+    needs = need(topics, domain_stats(bank, progress))
+    closing = [d for d, _ in zip(("mock", "review"), range(min(2, days - 1)))]
+    study_days = days - len(closing)
+    ranked = sorted(topics["domains"], key=lambda d: -needs[d["id"]])
+    kept = ranked[:study_days]
+    extra = share({d["id"]: needs[d["id"]] for d in kept}, study_days - len(kept))
+    print(f"{bank['name']} ({bank['code']}): {days} day(s) until {exam_day.isoformat()}")
+    if len(kept) < len(ranked):
+        print("Too few days for every domain, so the plan takes the ones that cost you most points.")
+    if not progress["answers"]:
+        print("Based on the exam's weights only. Run a diagnostic set first and the plan follows your weak spots.")
+    day = today()
+
+    def span(length):
+        nonlocal day
+        first, day = day, day + timedelta(days=length)
+        last = day - timedelta(days=1)
+        return first.isoformat() if length == 1 else f"{first.isoformat()} to {last.isoformat()}"
+    for d in kept:
+        print(f"\n{span(1 + extra[d['id']])}: {d['id']}. {d['name']} ({d['weight']:g}%)")
+        for step in d["study"]:
+            print(f"  - {step}")
+    if "mock" in closing:
+        print(f"\n{span(1)}: full timed mock ({len(bank['questions'])} questions, {bank['minutes']} minutes), "
+              "then the explanations of everything you missed")
+    if "review" in closing:
+        print(f"\n{span(1)}: a short review set and the exam-day details. Nothing new.")
+    print("\nEvery study day also takes 10 practice questions. Questions you miss come back the next day.")
+
+
+def cmd_export(a):
+    print(json.dumps(read_state(), ensure_ascii=False))
+
+
+def cmd_import(a):
+    raw = sys.stdin.read() if a.file == "-" else Path(a.file).read_text(encoding="utf-8")
+    try:
+        state = check_state(json.loads(raw))
+    except ValueError:
+        fail("the file is not valid JSON")
+    if STATE.exists() and read_state()["exams"] and not a.yes:
+        fail("there is progress here already. Add --yes to replace it")
+    write_state(state)
+    print("Progress imported.")
+
+
+def cmd_reset(a):
+    exam = exam_id(a.exam)
+    if not a.yes:
+        fail(f"this deletes your progress for {exam}. Add --yes to confirm")
+    state = read_state()
+    state["exams"].pop(exam, None)
+    if state["set"] and state["set"]["exam"] == exam:
+        state["set"] = None
+    write_state(state)
+    print(f"Progress for {exam} deleted.")
+
+
+def cmd_quiet(a):
+    state = read_state()
+    state["quiet"] = not a.off
+    write_state(state)
+    print("The line about who makes this coach is " + ("back." if a.off else "off."))
+
+
+def main():
+    for stream in (sys.stdout, sys.stderr):  # a Windows console may default to a code page without these characters
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="command", required=True)
+
+    def add(name, run, *args):
+        c = sub.add_parser(name)
+        c.set_defaults(run=run)
+        for flags, kw in args:
+            c.add_argument(*flags, **kw)
+    exam, domain, yes = (("exam",), {}), (("--domain",), {"type": int}), (("--yes",), {"action": "store_true"})
+    add("exams", cmd_exams)
+    add("study", cmd_study, exam, domain, (("--task",), {}))
+    add("start", cmd_start, exam, domain, (("--mode",), {"choices": MODES, "default": "practice"}),
+        (("--count",), {"type": int}), (("--seed",), {"type": int}), (("--discard",), {"action": "store_true"}))
+    add("next", cmd_next)
+    add("answer", cmd_answer, (("letters",), {"nargs": "+"}))
+    add("finish", cmd_finish)
+    add("status", cmd_status, (("exam",), {"nargs": "?"}))
+    add("plan", cmd_plan, exam, (("--date",), {"required": True}))
+    add("export", cmd_export)
+    add("import", cmd_import, (("file",), {}), yes)
+    add("reset", cmd_reset, exam, yes)
+    add("quiet", cmd_quiet, (("--off",), {"action": "store_true"}))
+    a = p.parse_args()
+    a.run(a)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,233 @@
+{
+ "exam": "ccdv-p",
+ "code": "CCDV-P",
+ "name": "Claude Certified Developer – Professional",
+ "guide": {
+  "edition": "Version 1.0, November 2026",
+  "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794947325/Claude_Certified_Developer-Professional_Exam_Guide.pdf"
+ },
+ "mock": "https://szymonpaluch.com/claude-certified-developer-professional-practice-exam",
+ "domains": [
+  {
+   "id": 1,
+   "name": "Advanced Agent Architecture and Orchestration",
+   "weight": 17.0,
+   "study": [
+    "Read Anthropic's post on its multi-agent research system, the Agent SDK pages on sessions, session storage and file checkpointing, and the docs on the memory tool and mid-conversation system messages. For each, note what state it keeps, where it lives and whether it survives a restart on another host.",
+    "Build a long-running agent with the Agent SDK that writes its plan and progress to a file on a mounted volume and mirrors its sessions to shared storage, then kill it halfway and resume it in a fresh container. In a Messages API loop with caching on and a prompt above the minimum cacheable length, add a new rule partway through as a mid-conversation system message and check cache_read_input_tokens to confirm the cached prefix still hits.",
+    "Redo the practice questions from this domain. Several agents pay off for independent work that runs in parallel, and they use far more tokens, so tightly linked steps stay with one agent. State that must survive a restart is written outside the container (a progress file on durable storage, memory or a session store), and a rule added mid-session goes after the cache breakpoint as a mid-conversation system message, on models that support one, not into the top-level system prompt."
+   ],
+   "tasks": [
+    {
+     "id": "1.1",
+     "name": "Multi-Agent Orchestration",
+     "notes": []
+    },
+    {
+     "id": "1.2",
+     "name": "Durable Execution and State Management",
+     "notes": []
+    },
+    {
+     "id": "1.3",
+     "name": "Architecture Selection at Scale",
+     "notes": []
+    },
+    {
+     "id": "1.4",
+     "name": "Context and Memory Architecture",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Production Integration, Reliability, and Knowledge Grounding",
+   "weight": 20.0,
+   "study": [
+    "Read the rate limits page with its response headers, ramp limits and workspace limits, the page on model IDs and versioning, the Citations docs and Anthropic's post on Contextual Retrieval, including its section on reranking. Note what the headers tell you before a 429 arrives and what a pinned model ID guarantees.",
+    "Put a queue in front of a small Claude service that reads the rate-limit headers, slows intake before the limit is reached and sends work that can wait to the Batches API. Then add retrieval over your own documents with embeddings, BM25, a reranking step and Citations, and log what each stage returned for thirty real queries.",
+    "Redo the practice questions from this domain. Pin the model ID in production and roll a new prompt or model out gradually, keeping the old version running so you can go back. When a grounded answer is wrong, check what retrieval returned before you touch the prompt, and cache the stable prefix, since the default input-token limit counts only uncached tokens."
+   ],
+   "tasks": [
+    {
+     "id": "2.1",
+     "name": "Reliability Engineering for Claude Services",
+     "notes": []
+    },
+    {
+     "id": "2.2",
+     "name": "Scale and Throughput Management",
+     "notes": []
+    },
+    {
+     "id": "2.3",
+     "name": "Production MCP and Change Management",
+     "notes": []
+    },
+    {
+     "id": "2.4",
+     "name": "Retrieval and Knowledge Grounding at Scale",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Observability and Production Monitoring",
+   "weight": 12.0,
+   "study": [
+    "Read the docs on OpenTelemetry tracing for the Claude API and for the Agent SDK, the cache diagnostics page and the Usage and Cost Analytics API. Note which fields carry tokens, cost and cache reads, and what the default content setting leaves out of your traces.",
+    "Trace a small agent so each request is one trace with a span for every model call and tool call, keeping prompts and responses out of the spans. Over a few hundred requests, chart p95 latency, cost per request and the share of cached input, set one SLO with an alert, then group the failed traces by model, prompt version, tool and tenant.",
+    "Redo the practice questions from this domain. Prompts and responses stay out of traces by default, and once captured they live under your observability platform's own retention, so check your data policy before you turn them on. Error-rate alerts miss quality drift, so also score a sample of live outputs, and look for systemic issues in cohorts across many traces, not in one trace."
+   ],
+   "tasks": [
+    {
+     "id": "3.1",
+     "name": "Telemetry and Instrumentation",
+     "notes": []
+    },
+    {
+     "id": "3.2",
+     "name": "Production Monitoring and Alerting",
+     "notes": []
+    },
+    {
+     "id": "3.3",
+     "name": "Trace Analysis at Scale",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Advanced Debugging and Incident Response",
+   "weight": 10.0,
+   "study": [
+    "Read Anthropic's posts \"A postmortem of three recent issues\" and \"An update on recent Claude Code quality reports\", then the docs on refusals and fallback and on stop reasons. For each incident, note why it was hard to detect, how it was mitigated and what the team changed afterward.",
+    "Ask a colleague to break one layer of a small agent in secret: a tool's output format, a document in the index, a prompt line or a request setting. Find the layer from traces alone and roll it back, then write a one-page postmortem and turn the failing case into a regression eval and a monitor.",
+    "Redo the practice questions from this domain. Roll back to the last version that worked before you hunt for the root cause, and rerun a failing case many times, because outputs vary between runs and one rerun proves little. A safety-classifier refusal arrives as an HTTP 200 response with stop_reason refusal, so monitoring built on error rates never sees it: count refusals as their own signal."
+   ],
+   "tasks": [
+    {
+     "id": "4.1",
+     "name": "Complex Failure Diagnosis",
+     "notes": []
+    },
+    {
+     "id": "4.2",
+     "name": "Incident Response and Learning Loops",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Evaluation Engineering and Quality Assurance",
+   "weight": 12.0,
+   "study": [
+    "Read Anthropic's posts \"Demystifying evals for AI agents\" and \"A statistical approach to model evaluations\", and the docs page on defining success criteria and building evaluations. Note how capability and regression evals differ, what saturation does to a score, and why two versions should be compared on the same questions.",
+    "Build a regression suite from your own production failures and run it in CI on every prompt, model or agent change, with code graders wherever code can check the answer. Label fifty outputs yourself and measure how often your LLM judge agrees with you, then compare two prompt versions on the same questions and report the difference with a confidence interval.",
+    "Redo the practice questions from this domain. A regression suite should pass nearly everything, while a capability eval scoring near 100% has saturated and needs new, harder tasks. Offline evals guard each release, and production monitoring and A/B tests show what they cannot: drift on real traffic and the effect on actual users."
+   ],
+   "tasks": [
+    {
+     "id": "5.1",
+     "name": "Evaluation System Design",
+     "notes": []
+    },
+    {
+     "id": "5.2",
+     "name": "LLM-as-Judge Engineering",
+     "notes": []
+    },
+    {
+     "id": "5.3",
+     "name": "Online Quality Measurement",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Cost and Latency Optimization at Scale",
+   "weight": 8.0,
+   "study": [
+    "Read the pages on optimizing for cost and intelligence, reducing latency, prompt caching and parallel tool use, and the rate limits section on workspace limits. Note which levers shorten time to first token, which shorten total time and which cut cost without lowering quality.",
+    "Take one workload and record time to first token, total latency and cost per completed task from the usage fields and the price list. Change one lever at a time (streaming, caching the stable prefix, running independent read-only tool calls in parallel, low effort with failures re-run at high), and give your largest tenants their own workspace with a spend limit.",
+    "Redo the practice questions from this domain. Streaming shows the answer as it is written but does not finish it sooner, and caching pays only on a prefix that is identical byte for byte. Compare models on cost per completed task, send work that can wait to the Batches API at half the price, and where outputs can be checked, run at low effort and re-run only the failures higher."
+   ],
+   "tasks": [
+    {
+     "id": "6.1",
+     "name": "Cost Architecture at Scale",
+     "notes": []
+    },
+    {
+     "id": "6.2",
+     "name": "Latency Engineering",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Runtime Guardrails and Production Security",
+   "weight": 11.0,
+   "study": [
+    "Read the docs on mitigating jailbreaks and prompt injections, securely deploying agents with the Agent SDK, the sandboxed Bash tool in Claude Code, hooks and Workload Identity Federation. Sort each control by whether it prevents an action, detects it or limits the damage.",
+    "Run a small agent in a container with the code mounted read-only, a proxy that holds its credentials and allows only a few hosts, and a PreToolUse hook that blocks a destructive command. Red-team it with instructions planted in a web page, a tool result and a memory file, and count both the attacks that got through and the clean inputs your controls blocked.",
+    "Redo the practice questions from this domain. Keep credentials outside the agent's boundary, injected by a proxy, and replace static API keys with short-lived federated tokens for a named service account you can audit. Claude Code's Bash sandbox covers shell commands only, so file tools, MCP servers and hooks need their own controls, and tune each filter on the clean inputs it blocks as well as the attacks it misses."
+   ],
+   "tasks": [
+    {
+     "id": "7.1",
+     "name": "Runtime Guardrail Systems",
+     "notes": []
+    },
+    {
+     "id": "7.2",
+     "name": "Threat Defense and Adversarial Testing for Agentic Systems",
+     "notes": []
+    },
+    {
+     "id": "7.3",
+     "name": "Identity, Secrets, and Audit at Scale",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Agent Fleet Operations for Software Delivery",
+   "weight": 10.0,
+   "study": [
+    "Read the Claude Code docs on running agents in parallel, worktrees, Code Review, scheduled tasks and /goal, then the admin pages on managed settings, MCP server access for your organization and gateways. Note which settings developers can override and which they cannot.",
+    "Split one large change into three independent tasks, run each in its own worktree with claude -p and merge the results yourself, noting where they conflicted. Then turn on AI review for one repository while people still decide every merge, and compare its findings with the human reviews for two weeks before you let it gate anything.",
+    "Redo the practice questions from this domain. Give each parallel agent its own files and worktree, and let AI review gate merges only after it matches your human reviewers on past pull requests. Org-wide policy goes in managed settings, an MCP allowlist that users must not widen also needs allowManagedMcpServersOnly, and an unattended run needs a verifiable end state and a way to reach a person."
+   ],
+   "tasks": [
+    {
+     "id": "8.1",
+     "name": "Parallel Agent Orchestration for Engineering Work",
+     "notes": []
+    },
+    {
+     "id": "8.2",
+     "name": "Verification and AI Code Review Operations",
+     "notes": []
+    },
+    {
+     "id": "8.3",
+     "name": "Unattended and Event-Driven Agent Operations",
+     "notes": []
+    },
+    {
+     "id": "8.4",
+     "name": "Organization-Wide Coding Agent Configuration",
+     "notes": []
+    }
+   ]
+  }
+ ]
+}

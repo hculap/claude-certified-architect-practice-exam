@@ -1,0 +1,189 @@
+{
+ "exam": "ccao-f",
+ "code": "CCAO-F",
+ "name": "Claude Certified Associate – Foundations",
+ "guide": {
+  "edition": "Version 1.1, effective 7 December 2026",
+  "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+ },
+ "mock": "https://szymonpaluch.com/claude-certified-associate-practice-exam",
+ "domains": [
+  {
+   "id": 1,
+   "name": "Task Definition and Prompting",
+   "weight": 15.0,
+   "study": [
+    "Read Anthropic's prompting best practices on being clear and direct, adding context and using examples, and the Help Center article on getting a more helpful answer. Note what Claude does not know about your task unless you tell it: the audience, the purpose, the constraints and the source material.",
+    "Pick a task you do every week and run it three ways in the Claude app: a one-line request, a full brief (role, audience, purpose, source material, constraints and format), and the same job split into steps you check before moving on. Keep the version that needs the fewest corrections as a reusable template.",
+    "Redo the practice questions from this domain. Name the gap before you change the prompt: generic output points to missing context, the wrong format to a missing example or constraint, and a deliverable too big for one request to staged prompts with a check between them. Repeating the instruction more forcefully or rerunning the same prompt does not fill a gap in the brief."
+   ],
+   "tasks": [
+    {
+     "id": "1.1",
+     "name": "Prompt Construction",
+     "notes": []
+    },
+    {
+     "id": "1.2",
+     "name": "Task Decomposition and Sequencing",
+     "notes": []
+    },
+    {
+     "id": "1.3",
+     "name": "Prompt Diagnosis and Iteration",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Output Evaluation and Quality Control",
+   "weight": 20.0,
+   "study": [
+    "Read Anthropic's guidance on reducing hallucinations (let Claude say it does not know, ask for direct quotes, have it cite a source for each claim), the Help Center article on incorrect or misleading responses, and the articles on artifacts and on creating files. Note which outputs the articles tell you to check before you rely on them.",
+    "Take three recent Claude outputs from your work and sort each into ready to use, needs revision or needs a person to correct it, by what an error would cost and who will read it. For one task with numbers that must be exact, such as totals from a spreadsheet, ask Claude to compute them with code execution and compare the result with a plain chat answer.",
+    "Redo the practice questions from this domain. Review depth follows the consequence of an error: a draft for your own use needs less checking than work that leaves your team or decides something about a person. Calculations that must be exact go through code execution, the format follows what the reader does next, and in the Usage Policy's high-risk areas a qualified person reviews a recommendation before anyone relies on it."
+   ],
+   "tasks": [
+    {
+     "id": "2.1",
+     "name": "Output Evaluation and Fitness for Purpose",
+     "notes": []
+    },
+    {
+     "id": "2.2",
+     "name": "Hallucination Detection and Verification",
+     "notes": []
+    },
+    {
+     "id": "2.3",
+     "name": "Review Depth and Escalation",
+     "notes": []
+    },
+    {
+     "id": "2.4",
+     "name": "Output Adaptation and Format Selection",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Capability, Model, and Context Selection",
+   "weight": 15.0,
+   "study": [
+    "Read the Help Center articles on Projects, on when to use web search, extended thinking or Research, on Skills, on creating files with code execution, and on memory. For each feature, write down one task it fits and one it does not.",
+    "Run the same everyday task on two models your plan offers at two effort levels, and compare speed, quality and how quickly it uses your limits. Then, if memory is on for you, open your memory settings, read what Claude has saved, and correct or delete one topic.",
+    "Redo the practice questions from this domain. The same files and rules across many chats mean a Project, a quick current fact means web search, a cited report from many sources means Research, and a procedure you repeat means a Skill. Keep the smallest model and lowest effort level whose output you would accept, and when a long chat starts using up your limits, put its decisions into a Project's knowledge and continue in a new chat."
+   ],
+   "tasks": [
+    {
+     "id": "3.1",
+     "name": "Capability Selection",
+     "notes": []
+    },
+    {
+     "id": "3.2",
+     "name": "Model and Effort Selection",
+     "notes": []
+    },
+    {
+     "id": "3.3",
+     "name": "Context and Memory Management",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Workflow Design and Integration",
+   "weight": 18.0,
+   "study": [
+    "Read the Help Center articles on Research, on connectors and on creating files with code execution. Note which steps of a research or analysis deliverable Claude can do with cited sources or code execution, and which still need a person to check or decide.",
+    "Map one team process step by step and label each step AI-executed, human-reviewed or human-retained, by how hard a mistake is to undo, what is at stake, whether it needs empathy or judgment, and who is accountable. Build the repeatable part as a Project, with the procedure as a Skill in your account, then hand it to a colleague with one page on what it does reliably, what it does not, and who checks its output.",
+    "Redo the practice questions from this domain. Define the use case and a measurable quality bar before you build, and keep a person on any step that is hard to undo, high-stakes or needs judgment. When you present the workflow, say what Claude does reliably, what a person still checks and what you measured, without promising more."
+   ],
+   "tasks": [
+    {
+     "id": "4.1",
+     "name": "End-to-End Deliverable Workflows",
+     "notes": []
+    },
+    {
+     "id": "4.2",
+     "name": "Delegation and Workflow Redesign",
+     "notes": []
+    },
+    {
+     "id": "4.3",
+     "name": "Repeatable Workflow Design",
+     "notes": []
+    },
+    {
+     "id": "4.4",
+     "name": "Capability Communication",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Configuration and Knowledge Management",
+   "weight": 15.0,
+   "study": [
+    "Read the Help Center articles on creating and managing Projects, on RAG for projects, on Skills and on the Google Workspace connectors. Note what Claude can and cannot see: it uses project instructions and knowledge, but not the project's name or description.",
+    "Set up a Project for one recurring task: short instructions for what applies to every request, three to five reference files with descriptive names, a Skill in your account for a procedure with steps or a template, and one Google Doc added from Drive (in a private project). Write down which requirement went where and why, then test the setup with a request that needs all of them.",
+    "Redo the practice questions from this domain. Rules for every request go in project instructions, reference facts in knowledge, a procedure Claude needs only for some tasks in a Skill, and what changes each time in the chat itself. Keep the instructions short and general, since Claude performs best with project instructions for general context, key guidelines and its role, and give each file a descriptive name so Claude retrieves the right one."
+   ],
+   "tasks": [
+    {
+     "id": "5.1",
+     "name": "Project Configuration",
+     "notes": []
+    },
+    {
+     "id": "5.2",
+     "name": "Connector and Knowledge Management",
+     "notes": []
+    },
+    {
+     "id": "5.3",
+     "name": "Persistent-Instruction Design",
+     "notes": []
+    },
+    {
+     "id": "5.4",
+     "name": "Configuration Lifecycle and Degradation",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Responsible Use, Data Protection, and Governance",
+   "weight": 17.0,
+   "study": [
+    "Read Anthropic's Usage Policy, especially its High-risk Use Case Requirements, the Help Center sections on the risks of Skills and of custom connectors, and the article on HIPAA-ready Enterprise plans. Note what each says about content and tools you did not build, and which features an agreement covers.",
+    "List three real or planned uses of Claude in your team and classify each as appropriate, appropriate with safeguards, or inappropriate, with one line of rationale naming the policy rule and the kind of data involved. For one third-party Skill or connector you use, check who built it and read what it contains or can access before you keep it on.",
+    "Redo the practice questions from this domain. Install Skills and connectors only from sources you trust, and review a less-trusted Skill's files before you enable it. When usage breaks a policy, decide whether the rule is missing or unclear (a policy gap), people were never taught it (a training gap), or someone skipped a check they knew they owed (a Diligence lapse), and close that gap."
+   ],
+   "tasks": [
+    {
+     "id": "6.1",
+     "name": "Use-Case Appropriateness",
+     "notes": []
+    },
+    {
+     "id": "6.2",
+     "name": "Data Protection in Practice",
+     "notes": []
+    },
+    {
+     "id": "6.3",
+     "name": "Policy, Ethics, and Diligence",
+     "notes": []
+    }
+   ]
+  }
+ ]
+}

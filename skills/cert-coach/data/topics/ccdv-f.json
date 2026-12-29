@@ -1,0 +1,228 @@
+{
+ "exam": "ccdv-f",
+ "code": "CCDV-F",
+ "name": "Claude Certified Developer – Foundations",
+ "guide": {
+  "edition": "Version 1.1, effective 7 December 2026",
+  "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf"
+ },
+ "mock": "https://szymonpaluch.com/claude-certified-developer-practice-exam",
+ "domains": [
+  {
+   "id": 1,
+   "name": "Agents and Workflows",
+   "weight": 17.0,
+   "study": [
+    "Read Anthropic's post \"Building effective agents\", the Agent SDK overview with its pages on the agent loop, subagents and hooks, and the Claude Managed Agents overview. Write one line on when a fixed workflow beats an agent, and one on when a managed, sandboxed runtime beats running the loop in your own process.",
+    "Build an agent with the Agent SDK that hands one research step to a subagent, so only the subagent's final message comes back, and cap the run with a turn limit. Add a PreToolUse hook that denies one tool call and check that it holds every time, then read the result of a run that hit the turn limit.",
+    "Redo the practice questions from this domain. Fixed, known steps call for a workflow and unpredictable steps for an agent, and a subagent is there to keep its exploration out of the main context. A rule that must always hold belongs in a hook, not in the system prompt, and an open-ended agent needs a turn or budget limit."
+   ],
+   "tasks": [
+    {
+     "id": "1.1",
+     "name": "Architecture and Runtime Selection",
+     "notes": []
+    },
+    {
+     "id": "1.2",
+     "name": "Agent SDK Construction and Hooks",
+     "notes": []
+    },
+    {
+     "id": "1.3",
+     "name": "Agent Pattern Diagnosis",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Applications and Integration",
+   "weight": 20.0,
+   "study": [
+    "Read the Messages API docs on working with messages, streaming, vision, PDF support and the Files API, then the errors page, the Message Batches API and the page on model IDs and versioning. Note which file types the Files API takes as documents, which errors are worth retrying, and what a pinned model ID guarantees.",
+    "Build a small app with a client SDK that uploads a PDF and an image through the Files API, converts a .docx to plain text before sending it, reads content blocks by type and logs the request-id of each call. Then send fifty requests through the Message Batches API and match the results back by custom_id, since they can arrive in any order.",
+    "Redo the practice questions from this domain. Retry a rate-limit 429 or a 529 with backoff, honoring retry-after (a spend-cap 429 has none and keeps failing), and fix a 400 instead of retrying it, since it means the request is wrong or hit a spend limit you set. Work that needs no immediate response can go through the Batches API at half the standard price, and since the Messages API is stateless, CLAUDE.md reaches the model only if your code puts it in the request."
+   ],
+   "tasks": [
+    {
+     "id": "2.1",
+     "name": "Messages API Mechanics",
+     "notes": []
+    },
+    {
+     "id": "2.2",
+     "name": "Application Boundary and Surface Behavior",
+     "notes": []
+    },
+    {
+     "id": "2.3",
+     "name": "Configuration and SDLC Integration",
+     "notes": []
+    },
+    {
+     "id": "2.4",
+     "name": "Integration Resilience",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Claude Code",
+   "weight": 8.0,
+   "study": [
+    "Read the Claude Code docs on memory (the CLAUDE.md hierarchy, imports and .claude/rules), settings, permission modes, sessions and non-interactive mode with claude -p. Then read the page on extending Claude Code, which compares skills, subagents, hooks, MCP and plugins, and note the trigger it gives for each.",
+    "In a real repository, run /init, trim the CLAUDE.md it writes, and add one path-scoped rule, one skill and one hook. Package the skill and the hook as a plugin and install it in a second repository, then call claude -p with --output-format json from a script and use /context in a session to see what loaded.",
+    "Redo the practice questions from this domain. A hook is for what must happen on every matching event, a skill for a procedure Claude loads when relevant, a subagent for a side task that would flood the conversation, and a plugin for setup a second repository needs. Team settings go in a committed .claude/settings.json, personal overrides in .claude/settings.local.json, and managed settings win over both."
+   ],
+   "tasks": [
+    {
+     "id": "3.1",
+     "name": "Claude Code Operation",
+     "notes": []
+    },
+    {
+     "id": "3.2",
+     "name": "Claude Code Customization and Extension",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Eval, Testing, and Debugging",
+   "weight": 10.0,
+   "study": [
+    "Read \"Define success criteria and build evaluations\" in Anthropic's docs, the engineering post \"Demystifying evals for AI agents\", and the pages on stop reasons and on refusals. Note the three grader types, why an LLM judge needs checking against human grades, and which failures arrive as a normal response rather than an error.",
+    "Build a golden set of 20 to 50 cases from real failures, grade with code where code can check the answer and with an LLM judge elsewhere, and label thirty outputs yourself to see how often the judge agrees. Run each failing case several times and sort the failures by origin: the integration layer (an error, a bad request, a cut-off answer) or the model's output (an invented fact, drifting format, a refusal, a skipped step).",
+    "Redo the practice questions from this domain. Name the failure mode before you pick a fix, and fix the cause rather than the symptom: missing context, an unclear instruction, a setting such as max_tokens, or an error your code mishandled. Outputs vary between runs, so judge a fix on several runs of the same cases, and keep each fixed case in the golden set."
+   ],
+   "tasks": [
+    {
+     "id": "4.1",
+     "name": "Evaluation Design",
+     "notes": []
+    },
+    {
+     "id": "4.2",
+     "name": "Failure-Mode Diagnosis",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Model Selection and Optimization",
+   "weight": 12.0,
+   "study": [
+    "Read the models overview, \"Choosing the right model\", the pages on effort, adaptive thinking, token counting and prompt caching, and the migration guide for the model you would move to. Note which request settings the newest models reject, and why a temperature of 0 never guaranteed identical outputs.",
+    "Run one task five times each on Haiku, Sonnet and Opus at two effort levels, and record quality, latency and the usage fields for input, output, cache writes and cache reads, with cost from the price list. Find the largest cost line, try the one change aimed at it, and keep the task set as a regression eval to rerun before any model upgrade.",
+    "Redo the practice questions from this domain. Find the dominant cost driver in the usage data before you choose a fix: caching cuts repeated input, the Batches API halves the price of work that can wait, and a lower effort or a smaller model saves money only if quality holds. Effort is often a better lever than switching models, so try it first, compare models on cost per completed task, and rerun your regression eval before you move to a new one."
+   ],
+   "tasks": [
+    {
+     "id": "5.1",
+     "name": "Generation Mechanics and Model Options",
+     "notes": []
+    },
+    {
+     "id": "5.2",
+     "name": "Model Tier Selection and Release Planning",
+     "notes": []
+    },
+    {
+     "id": "5.3",
+     "name": "Cost Diagnosis and Optimization",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Prompt and Context Engineering",
+   "weight": 15.0,
+   "study": [
+    "Read the prompting best practices (clear instructions, examples, XML tags, long-context tips), the pages on reducing hallucinations and on citations, and Anthropic's post on effective context engineering. Then read the docs on context editing, compaction and structured outputs.",
+    "Build a document Q&A that sends the documents with citations on, tells Claude to answer only from them and to say when the answer is not there, and run twenty questions, a few of them unanswerable, after every prompt change. Separately, build an extraction with structured outputs and a JSON schema, validate the values in code, compare enum values case-insensitively, and handle a refusal or a max_tokens stop.",
+    "Redo the practice questions from this domain. Bloat or drift in a long session calls for isolating or trimming context (subagents, clearing old tool results, compaction) or a fresh session, not a bigger window, and a small corpus can go whole into the prompt while a large one needs retrieval. Structured outputs constrain the shape, not the truth of the values, and they cannot be combined with citations in one request."
+   ],
+   "tasks": [
+    {
+     "id": "6.1",
+     "name": "Context Management for Long-Running Sessions",
+     "notes": []
+    },
+    {
+     "id": "6.2",
+     "name": "Prompt Revision",
+     "notes": []
+    },
+    {
+     "id": "6.3",
+     "name": "Structured Output and Defensive Parsing",
+     "notes": []
+    },
+    {
+     "id": "6.4",
+     "name": "Grounding and Source Citation",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Security and Safety",
+   "weight": 8.0,
+   "study": [
+    "Read the docs on mitigating jailbreaks and prompt injections, the Claude Code docs on security, permissions and hooks, and the pages on authentication and workspaces. Note which key type the docs recommend for a production service and why a key must never sit in browser code.",
+    "Build an agent that reads web pages or uploaded files: deliver that content inside tool results, label its source, give the agent only the tools it needs, and add a PreToolUse hook that blocks a destructive command. Call the API from your back end with a service account key scoped to one workspace per environment, read from a secrets manager or an environment variable.",
+    "Redo the practice questions from this domain. Put untrusted content in tool results, label its source and scope tools narrowly; a policy in the system prompt helps but does not replace these. Keep keys on your server with one workspace per environment, use an Admin API key only to manage and report on the organization, rotate keys regularly and disable any key you suspect has leaked."
+   ],
+   "tasks": [
+    {
+     "id": "7.1",
+     "name": "Prompt Injection and Jailbreak Defense",
+     "notes": []
+    },
+    {
+     "id": "7.2",
+     "name": "Deterministic Guardrails and Least Privilege",
+     "notes": []
+    },
+    {
+     "id": "7.3",
+     "name": "API Key and Credential Handling",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Tools and MCP",
+   "weight": 10.0,
+   "study": [
+    "Read the tool use docs on defining tools, on handling tool calls and on client versus server tools, Anthropic's post on writing tools for agents (its sections on tool responses), and the Claude Code MCP page on transports, authentication, resources and prompts. Note what an MCP resource and an MCP prompt give a user that a tool does not.",
+    "Build a small MCP server with one tool that reads data, one that changes it, one resource and one prompt, and connect it to Claude Code over stdio and then over HTTP. Mark the tool that changes data as needing approval on every call, make the read tool return only the fields the next step needs, and compare its token use with returning the raw record.",
+    "Redo the practice questions from this domain. MCP connects Claude to external services, data and actions, a Skill holds know-how and repeatable workflows, and logic for one app can stay a custom tool. Shape each tool's result for the model, with only the fields it needs and pagination, filtering or truncation for anything long."
+   ],
+   "tasks": [
+    {
+     "id": "8.1",
+     "name": "Tool Design and Response Shaping",
+     "notes": []
+    },
+    {
+     "id": "8.2",
+     "name": "MCP Server Development and Integration",
+     "notes": []
+    },
+    {
+     "id": "8.3",
+     "name": "Capability Mechanism Selection",
+     "notes": []
+    }
+   ]
+  }
+ ]
+}

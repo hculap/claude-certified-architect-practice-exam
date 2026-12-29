@@ -1,0 +1,291 @@
+{
+ "exam": "ccar-p",
+ "code": "CCAR-P",
+ "name": "Claude Certified Architect – Professional",
+ "guide": {
+  "edition": "Version 1.1, effective 7 December 2026",
+  "url": "https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946420/Claude_Certified_Architect_-_Professional_Exam_Guide_Updated_Dec_7.pdf"
+ },
+ "mock": "https://szymonpaluch.com/claude-certified-architect-professional-practice-exam",
+ "domains": [
+  {
+   "id": 1,
+   "name": "Solution Design & Architecture",
+   "weight": 18.0,
+   "study": [
+    "Read Anthropic's post \"Building effective agents\", the engineering post on its multi-agent research system, the Claude Managed Agents overview and the platform pages for Amazon Bedrock, Google Cloud and Microsoft Foundry. For each pattern and runtime, write down the business constraint that justifies it and the cost or latency it adds.",
+    "Sketch one real business process end to end: input, processing, output and the feedback loop that shows it worked, and mark each step as Claude's, a person's or shared, with the reason. Build it first as a single call with retrieval, and add a workflow step, a Skill or an agent only where a test case shows the simpler version failing.",
+    "Redo the practice questions from this domain. Pick the simplest pattern that meets the stated constraint: fixed steps mean a workflow, unpredictable steps mean an agent, and several agents mainly for independent work that can run in parallel. A rule the business must always enforce belongs in code that runs every time, not in an instruction to the model."
+   ],
+   "tasks": [
+    {
+     "id": "1.1",
+     "name": "Task Delegation Between Claude and Humans",
+     "notes": []
+    },
+    {
+     "id": "1.2",
+     "name": "End-to-End Architecture Evaluation",
+     "notes": []
+    },
+    {
+     "id": "1.3",
+     "name": "Architectural Pattern Selection",
+     "notes": []
+    },
+    {
+     "id": "1.4",
+     "name": "Orchestrator and Subagent Decomposition",
+     "notes": []
+    },
+    {
+     "id": "1.5",
+     "name": "Value-Based Architectural Decisions",
+     "notes": []
+    },
+    {
+     "id": "1.6",
+     "name": "Deployment Surface and Agent Runtime Selection",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Claude Models, Prompting & Context Engineering",
+   "weight": 13.0,
+   "study": [
+    "Read the models overview and \"Choosing the right model\", the prompting best practices, the pages on adaptive thinking, effort and prompt caching, and the docs on context editing, compaction, the memory tool and Agent Skills. For each lever, note whether it changes price, speed or quality.",
+    "Build a prompt template that puts tool definitions, instructions and examples first and marks the end of that stable part with cache_control, and make that part longer than the model's minimum cacheable length, since a shorter one is processed without caching and no error is returned. Confirm cache reads in cache_read_input_tokens on the second call, then move one procedure from CLAUDE.md into a Skill in Claude Code and compare the session's context with /context.",
+    "Redo the practice questions from this domain. Caching pays only for a prefix that stays identical across calls, so put the stable part first; inconsistent format points to examples, and a procedure needed only sometimes to a Skill. Effort is often a better lever than switching models, so try it first, and keep a long-running agent inside its window by clearing old tool results or compacting, with what must survive kept in memory files."
+   ],
+   "tasks": [
+    {
+     "id": "2.1",
+     "name": "Model Tier Selection",
+     "notes": []
+    },
+    {
+     "id": "2.2",
+     "name": "System Prompt Diagnosis and Revision",
+     "notes": []
+    },
+    {
+     "id": "2.3",
+     "name": "Prompting Technique Selection",
+     "notes": []
+    },
+    {
+     "id": "2.4",
+     "name": "Context Composition and Token Economics",
+     "notes": []
+    },
+    {
+     "id": "2.5",
+     "name": "Cache Breakpoints and Reusable Packaging",
+     "notes": []
+    },
+    {
+     "id": "2.6",
+     "name": "Reasoning Effort and Context Lifecycle",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Integration",
+   "weight": 21.0,
+   "study": [
+    "Read Anthropic's posts on Contextual Retrieval and on effective context engineering (its part on just-in-time retrieval), the tool search tool docs, the MCP connector docs and the guide on mitigating prompt injection. Write one line each on when you would call the API directly, expose an MCP server, or hand the task to another agent.",
+    "Over documents that mix prose with exact codes or IDs, compare three setups on twenty real queries: the whole corpus in the prompt, embeddings plus BM25 with chunk-specific context added before indexing, and agentic search where Claude calls a search tool. Log each query with what was retrieved, the latency and the cost, so a wrong answer can be traced to the stage that failed.",
+    "Redo the practice questions from this domain. Scope each role's tools, permissions and credentials as narrowly as possible. Exact identifiers call for keyword search next to embeddings, a large tool catalog for tool search instead of loading every definition, and a small knowledge base may need no RAG at all."
+   ],
+   "tasks": [
+    {
+     "id": "3.1",
+     "name": "Least-Privilege Tool Configuration",
+     "notes": []
+    },
+    {
+     "id": "3.2",
+     "name": "Authentication and Authorization Posture",
+     "notes": []
+    },
+    {
+     "id": "3.3",
+     "name": "Relieving the Binding Performance Constraint",
+     "notes": []
+    },
+    {
+     "id": "3.4",
+     "name": "Instrumentation and Monitoring Gaps",
+     "notes": []
+    },
+    {
+     "id": "3.5",
+     "name": "Retrieval Architecture Selection",
+     "notes": []
+    },
+    {
+     "id": "3.6",
+     "name": "Connection Mechanism Selection",
+     "notes": []
+    },
+    {
+     "id": "3.7",
+     "name": "Progressive Discovery vs. Monolithic Context Loading",
+     "notes": []
+    },
+    {
+     "id": "3.8",
+     "name": "Production Reliability Controls",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Evaluation, Testing & Optimization",
+   "weight": 17.0,
+   "study": [
+    "Read \"Define success criteria and build evaluations\" in Anthropic's docs, the engineering post \"Demystifying evals for AI agents\", the post \"A statistical approach to model evaluations\" and the model deprecations page. Note the three grader types, the difference between pass@k and pass^k, and why two configurations should be compared on the same questions with several answers per question.",
+    "Build an eval set of 20 to 50 cases taken from real failures, with a metric for each dimension that matters (accuracy, groundedness, latency, cost, safety), grading with code where possible and with an LLM judge checked against your own grades elsewhere. Compare two prompt or model configurations on the same cases, several runs each, and report the difference with a confidence interval.",
+    "Redo the practice questions from this domain. Find the layer that changed before choosing a fix: a pinned model ID always points to the same model, so change one layer at a time (retrieval, context, prompt, settings) and compare traces. Customer-facing reliability is pass^k, not pass@k, and before a model's retirement date, rerun your evals on its replacement and set a new baseline before you switch."
+   ],
+   "tasks": [
+    {
+     "id": "4.1",
+     "name": "Evaluation Coverage Gaps",
+     "notes": []
+    },
+    {
+     "id": "4.2",
+     "name": "Deriving Evaluations from Business Processes",
+     "notes": []
+    },
+    {
+     "id": "4.3",
+     "name": "LLM-as-Judge Design and Bias",
+     "notes": []
+    },
+    {
+     "id": "4.4",
+     "name": "Experimental Design for Configuration Comparison",
+     "notes": []
+    },
+    {
+     "id": "4.5",
+     "name": "Root-Cause Isolation from Logs and Traces",
+     "notes": []
+    },
+    {
+     "id": "4.6",
+     "name": "Cost and Latency Optimization",
+     "notes": []
+    },
+    {
+     "id": "4.7",
+     "name": "Model Version Migration",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Governance, Safety & Risk Management",
+   "weight": 16.0,
+   "study": [
+    "Read the guardrail docs on reducing hallucinations and on mitigating jailbreaks and prompt injection, the Usage Policy's High-risk Use Case Requirements, the API data retention page with its feature eligibility table for ZDR and HIPAA, and Anthropic's paper on evaluating and mitigating discrimination in language model decisions. Check every API feature your design uses against that table.",
+    "List every path by which outside text reaches a small agent's context (retrieved documents, tool results, MCP responses, third-party Skills) and red-team each with an instruction hidden inside it. Then run a paired test that changes only a demographic detail in otherwise identical inputs and compare the decisions across groups.",
+    "Redo the practice questions from this domain. Compliance is decided per feature and per model, so check the eligibility table before assuming a BAA or ZDR covers the whole API. When results differ across groups, find whether the data, the prompt's framing or the eval design causes it before you choose a fix, and in the Usage Policy's High-risk Areas a qualified person reviews a High-risk AI Recommendation before it is delivered as advice or used to implement a decision."
+   ],
+   "tasks": [
+    {
+     "id": "5.1",
+     "name": "Guardrail Placement",
+     "notes": []
+    },
+    {
+     "id": "5.2",
+     "name": "Prompt Injection Surface and Controls",
+     "notes": []
+    },
+    {
+     "id": "5.3",
+     "name": "Risk Assessment and Ranking",
+     "notes": []
+    },
+    {
+     "id": "5.4",
+     "name": "Human-in-the-Loop Checkpoints",
+     "notes": []
+    },
+    {
+     "id": "5.5",
+     "name": "Architectural Controls for Compliance Obligations",
+     "notes": []
+    },
+    {
+     "id": "5.6",
+     "name": "Bias Source Identification and Mitigation",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Stakeholder Communication & Lifecycle Management",
+   "weight": 7.0,
+   "study": [
+    "Read Anthropic's docs on defining success criteria (specific, measurable, achievable, relevant), the service tiers page on what availability is and is not guaranteed, and the model deprecations page on retirement notice. Note what you could promise a client in an SLA and what you could not.",
+    "Run a mock discovery for one real process: users, task, expected output and a measurable quality bar, and mark any requirement the platform cannot guarantee. Write a one-page decision record with the chosen option, two rejected ones and the risk that remains, plus a handoff package with the eval set, a runbook for common failures, the dependencies and the model retirement date to watch.",
+    "Redo the practice questions from this domain. Requirements and a measurable success bar come before the build, and an SLA can promise only what the platform and your design can deliver. A decision record states the trade-off and the risk that remains without promising fixed model behavior, since outputs vary between runs."
+   ],
+   "tasks": [
+    {
+     "id": "6.1",
+     "name": "Unsupportable Commitments in Requirements and SLAs",
+     "notes": []
+    },
+    {
+     "id": "6.2",
+     "name": "Architecture Decision Records",
+     "notes": []
+    },
+    {
+     "id": "6.3",
+     "name": "Operational Handoff Completeness",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Developer Productivity & Operational Enablement",
+   "weight": 8.0,
+   "study": [
+    "Read the Claude Code docs on plugins, plugin marketplaces and managing plugins for an organization, then the pages on permission modes, hooks, subagents and non-interactive mode. Note which permission mode the docs suggest for locked-down CI and which one they reserve for isolated containers and VMs.",
+    "Package a workflow one team has proven as a plugin with a skill, a subagent, a hook that blocks a risky command and an MCP configuration, list it in a marketplace and install it in a second repository. Run it in CI with claude -p in dontAsk mode and an exact allowlist of tools, ending in a pull request that a person reviews and merges.",
+    "Redo the practice questions from this domain. Controls that must hold on every machine go in managed settings, which users cannot override, and the rest ships in the plugin for teams to adopt. Use bypassPermissions only in an isolated container or VM, as a non-root user, and keep a named person responsible for reviewing and merging AI-generated code."
+   ],
+   "tasks": [
+    {
+     "id": "7.1",
+     "name": "Packaging and Distributing Claude Code Workflows",
+     "notes": []
+    },
+    {
+     "id": "7.2",
+     "name": "Agent SDK and Claude Code Configuration",
+     "notes": []
+    },
+    {
+     "id": "7.3",
+     "name": "Accountability for AI-Generated Code",
+     "notes": []
+    }
+   ]
+  }
+ ]
+}

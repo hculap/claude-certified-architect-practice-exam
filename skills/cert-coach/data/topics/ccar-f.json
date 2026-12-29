@@ -1,0 +1,222 @@
+{
+ "exam": "ccar-f",
+ "code": "CCAR-F",
+ "name": "Claude Certified Architect – Foundations",
+ "guide": {
+  "edition": "Version 1.2, December 2026",
+  "url": "https://cc.sj-cdn.net/instructor/34hhd92iyp94a0gtbr15cy5jk/public/1796944047/Claude+Certified+Architect+-+Foundations+Exam+Guide+%28v1.2%29.pdf"
+ },
+ "mock": "https://szymonpaluch.com/claude-certified-architect-practice-exam",
+ "domains": [
+  {
+   "id": 1,
+   "name": "Agentic Architecture & Orchestration",
+   "weight": 27.0,
+   "study": [
+    "Read Anthropic's post \"Building effective agents\" and the Agent SDK docs on subagents. For each pattern (prompt chaining, routing, parallel work, orchestrator and workers, evaluator and optimizer), write one line on when it is the wrong choice.",
+    "Build a small coordinator with two subagents, each with only the tools its role needs. Make one subagent fail on purpose and check that the coordinator gets a structured error (what failed, whether a retry can help, what partial result exists) instead of an empty success.",
+    "Redo the practice questions from this domain. For each one, name the deciding constraint before you look at the options, then pick the answer that meets it with the least machinery. A rule that must always hold belongs in code (a hook or a gate), not in the prompt."
+   ],
+   "tasks": [
+    {
+     "id": "1.1",
+     "name": "Design and implement agentic loops for autonomous task execution",
+     "notes": []
+    },
+    {
+     "id": "1.2",
+     "name": "Orchestrate multi-agent systems with coordinator-subagent patterns",
+     "notes": []
+    },
+    {
+     "id": "1.3",
+     "name": "Configure subagent invocation, context passing, and spawning",
+     "notes": []
+    },
+    {
+     "id": "1.4",
+     "name": "Implement multi-step workflows with enforcement and handoff patterns",
+     "notes": []
+    },
+    {
+     "id": "1.5",
+     "name": "Apply Agent SDK hooks for tool call interception and data normalization",
+     "notes": []
+    },
+    {
+     "id": "1.6",
+     "name": "Design task decomposition strategies for complex workflows",
+     "notes": []
+    },
+    {
+     "id": "1.7",
+     "name": "Manage session state, resumption, and forking",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Tool Design & MCP Integration",
+   "weight": 18.0,
+   "study": [
+    "Read Anthropic's tool use docs on writing tool descriptions and on tool_choice (auto, any, a named tool, none), then the MCP docs on tools versus resources and where servers are configured: .mcp.json for a project, ~/.claude.json for your user.",
+    "Build an MCP server with three tools whose purposes overlap on purpose. Watch Claude pick the wrong one, then fix it by rewriting the descriptions only: input format, example requests, and when to use this tool instead of the similar one.",
+    "Redo the practice questions from this domain. When the model picks the wrong tool, better descriptions come before routing layers or merged tools. When a step must always come first, look for a forced tool_choice or a check in code, not a stronger prompt."
+   ],
+   "tasks": [
+    {
+     "id": "2.1",
+     "name": "Design effective tool interfaces with clear descriptions and boundaries",
+     "notes": []
+    },
+    {
+     "id": "2.2",
+     "name": "Implement structured error responses for MCP tools",
+     "notes": []
+    },
+    {
+     "id": "2.3",
+     "name": "Distribute tools appropriately across agents and configure tool choice",
+     "notes": []
+    },
+    {
+     "id": "2.4",
+     "name": "Integrate MCP servers into Claude Code and agent workflows",
+     "notes": []
+    },
+    {
+     "id": "2.5",
+     "name": "Select and apply built-in tools (Read, Write, Edit, Bash, Grep, Glob) effectively",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Claude Code Configuration & Workflows",
+   "weight": 20.0,
+   "study": [
+    "Read the Claude Code docs on memory (the CLAUDE.md hierarchy and imports), rules scoped by path, slash commands, skills, hooks, permissions, and non-interactive mode (-p with --output-format json).",
+    "Set it up in a real repository: a project CLAUDE.md, one path-scoped rule, one skill, one PreToolUse hook that blocks a command, and a CI step that runs claude -p and parses the JSON. Use /memory and /context to check what actually loaded.",
+    "Redo the practice questions from this domain. Learn when plan mode beats direct execution (migrations, changes across many files, an unclear approach), and which settings are shared with the team and which stay personal. Distractors often invent flags and files that do not exist."
+   ],
+   "tasks": [
+    {
+     "id": "3.1",
+     "name": "Configure CLAUDE.md files with appropriate hierarchy, scoping, and modular organization",
+     "notes": []
+    },
+    {
+     "id": "3.2",
+     "name": "Create and configure custom slash commands and skills",
+     "notes": []
+    },
+    {
+     "id": "3.3",
+     "name": "Apply path-specific rules for conditional convention loading",
+     "notes": []
+    },
+    {
+     "id": "3.4",
+     "name": "Determine when to use plan mode vs direct execution",
+     "notes": []
+    },
+    {
+     "id": "3.5",
+     "name": "Apply iterative refinement techniques for progressive improvement",
+     "notes": []
+    },
+    {
+     "id": "3.6",
+     "name": "Integrate Claude Code into CI/CD pipelines",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Prompt Engineering & Structured Output",
+   "weight": 20.0,
+   "study": [
+    "Read Anthropic's prompt engineering docs on clear, explicit criteria, few-shot examples and XML tags, then the docs on getting structured output through tool use with a JSON schema.",
+    "Build an extraction over ten messy documents: a schema with nullable fields and an \"other\" or \"unclear\" enum value, validation in code, and one retry that sends the validation error back to the model.",
+    "Redo the practice questions from this domain. Separate format problems (fixed by a schema, validation and a retry with feedback) from missing data (fixed by a nullable field, never by retrying). Few-shot examples help with ambiguous judgment and output format, not with rules that must always hold."
+   ],
+   "tasks": [
+    {
+     "id": "4.1",
+     "name": "Design prompts with explicit criteria to improve precision and reduce false positives",
+     "notes": []
+    },
+    {
+     "id": "4.2",
+     "name": "Apply few-shot prompting to improve output consistency and quality",
+     "notes": []
+    },
+    {
+     "id": "4.3",
+     "name": "Enforce structured output using tool use and JSON schemas",
+     "notes": []
+    },
+    {
+     "id": "4.4",
+     "name": "Implement validation, retry, and feedback loops for extraction quality",
+     "notes": []
+    },
+    {
+     "id": "4.5",
+     "name": "Design efficient batch processing strategies",
+     "notes": []
+    },
+    {
+     "id": "4.6",
+     "name": "Design multi-instance and multi-pass review architectures",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Context Management & Reliability",
+   "weight": 15.0,
+   "study": [
+    "Read the docs on context windows, prompt caching and the Message Batches API (half the price, results within 24 hours, no latency guarantee), plus how Claude Code handles long sessions: /compact and resuming a session.",
+    "Build a review of a codebase too large for one pass: one pass per file, then a pass across files, with a structured running summary that keeps ids, amounts, dates and sources instead of prose. Then have a fresh instance with no shared context review the result.",
+    "Redo the practice questions from this domain. When an option offers a bigger context window or a bigger model as the fix for missed details, look for splitting the work, trimming the input or an independent reviewer instead. Escalate to a human on explicit criteria, never on sentiment or the model's own confidence score."
+   ],
+   "tasks": [
+    {
+     "id": "5.1",
+     "name": "Manage conversation context to preserve critical information across long interactions",
+     "notes": []
+    },
+    {
+     "id": "5.2",
+     "name": "Design effective escalation and ambiguity resolution patterns",
+     "notes": []
+    },
+    {
+     "id": "5.3",
+     "name": "Implement error propagation strategies across multi-agent systems",
+     "notes": []
+    },
+    {
+     "id": "5.4",
+     "name": "Manage context effectively in large codebase exploration",
+     "notes": []
+    },
+    {
+     "id": "5.5",
+     "name": "Design human review workflows and confidence calibration",
+     "notes": []
+    },
+    {
+     "id": "5.6",
+     "name": "Preserve information provenance and handle uncertainty in multi-source synthesis",
+     "notes": []
+    }
+   ]
+  }
+ ]
+}
