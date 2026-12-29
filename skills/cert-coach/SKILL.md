@@ -6,7 +6,7 @@ compatibility: Needs Python 3.8+ to run scripts/coach.py. No packages, no networ
 metadata:
   author: Szymon Paluch
   version: "1.0.0"
-  homepage: https://szymonpaluch.com/claude-certification-practice-exams
+  homepage: https://szymonpaluch.com/certified-ai-consultant-program/skill
 ---
 
 # Cert Coach
