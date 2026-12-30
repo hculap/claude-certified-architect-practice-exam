@@ -184,7 +184,8 @@ def check_state(state):
         for q, a in p["answers"].items():
             need(isinstance(a, dict) and all(number(a.get(k)) for k in ("seen", "right", "streak"))
                  and isinstance(a.get("last"), bool) and isinstance(a.get("first", False), bool) and day(a.get("due"))
-                 and a["streak"] <= a["right"] <= a["seen"] > 0 and a["last"] == (a["streak"] > 0), f"{exam}, question {q}")
+                 and a["streak"] <= a["right"] <= a["seen"] > 0 and a["last"] == (a["streak"] > 0)
+                 and (0 < a["right"] if first_try(a) else a["right"] < a["seen"]), f"{exam}, question {q}")
         for x in p["sets"]:
             need(isinstance(x, dict) and day(x.get("on")) and x.get("mode") in MODES and number(x.get("right"))
                  and number(x.get("of")) and x["right"] <= x["of"] > 0, f"{exam}, finished sets")
@@ -229,8 +230,7 @@ def exam_state(state, exam):
 
 def record(progress, qid, right):
     a = progress["answers"].setdefault(qid, {"seen": 0, "right": 0, "streak": 0})
-    if not a["seen"]:
-        a["first"] = bool(right)
+    a["first"] = first_try(a) if a["seen"] else bool(right)
     a["seen"] += 1
     a["right"] += right
     a["streak"] = a["streak"] + 1 if right else 0
@@ -374,13 +374,13 @@ def weighted(topics, stats):
     """(score weighted by domain, domains under 70%, weakest first), over the domains with answers"""
     share_right = {d["id"]: stats[d["id"]][2] / stats[d["id"]][1] for d in topics["domains"] if stats.get(d["id"], (0, 0, 0))[1]}
     weights = {d["id"]: d["weight"] for d in topics["domains"] if d["id"] in share_right}
-    score = sum(w * share_right[k] for k, w in weights.items()) / sum(weights.values())
+    score = round(sum(w * share_right[k] for k, w in weights.items()) / sum(weights.values()), 6)  # 80% must count as 80%
     return score, [str(k) for k in sorted(share_right, key=share_right.get) if share_right[k] < 0.7]
 
 
 def readiness(bank, topics, progress):
-    """(score at first sight, score on the last try, verdict). Repeats show that someone remembers these questions, so
-    only first tries can say "on track"."""
+    """(score at first sight, score on the last try, verdict). Repeats can show memory of these questions rather
+    than knowledge, so "on track" takes both."""
     last, first = domain_stats(bank, progress), domain_stats(bank, progress, first_try)
     seen = sum(s for _, s, _ in last.values())
     if not seen:
@@ -388,11 +388,13 @@ def readiness(bank, topics, progress):
     (new, new_weak), (now, now_weak) = weighted(topics, first), weighted(topics, last)
     if seen < len(bank["questions"]) / 2 or any(last.get(d["id"], (0, 0, 0))[1] < 3 for d in topics["domains"]):
         verdict = "too early to tell: answer at least half of the bank and three questions in every domain"
-    elif new >= 0.8 and not new_weak:
+    elif min(new, now) >= 0.8 and not new_weak and not now_weak:
         verdict = "on track: confirm it with a full timed mock"
     elif now >= 0.8 and not now_weak:
-        verdict = (f"you know these questions now, but got {round(100 * new)}% right the first time, and that says more about questions you "
-                   f"haven't seen. {'Go over your weakest domains (' + ', '.join(new_weak[:3]) + '), then t' if new_weak else 'T'}est yourself on new questions")
+        left = len(bank["questions"]) - seen
+        verdict = (f"your latest answers are good, but you got {round(100 * new)}% right the first time, and repeats can be memory. "
+                   + (f"Go over your weakest domains ({', '.join(new_weak[:3])}), then " if new_weak else "To be sure, ")
+                   + (f"answer the {left} questions here that you haven't seen" if left else "try questions from another source"))
     else:
         verdict = "keep going" + (f": work on domain {', '.join(now_weak)}" if now_weak else ": aim for 80% or more")
     return new, now, verdict

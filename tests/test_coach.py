@@ -436,7 +436,7 @@ class CoachTest(unittest.TestCase):
     def test_readiness_needs_enough_answers(self):
         c = Coach()
         self.assertIn("too early to tell", c.run("ccar-f", "--count", 10))
-        self.assertIn("on track", c.run("ccar-f", "--mode", "mock"))
+        self.assertIn("Readiness: on track", c.run("ccar-f", "--mode", "mock"))
 
     def test_repeats_alone_do_not_make_anyone_ready(self):
         c = Coach()
@@ -445,21 +445,50 @@ class CoachTest(unittest.TestCase):
         c.run("ccar-f", "--mode", "review", "--count", 60)
         out = c("status", "ccar-f")
         self.assertIn("100% on the last try", out)
-        self.assertNotIn("on track", out)
-        self.assertRegex(out, r"got (6\d|7\d)% right the first time")
+        self.assertNotIn("Readiness: on track", out)
+        self.assertRegex(out, r"got (6\d|7\d)% right the first time.*another source")
 
-    def test_progress_saved_by_1_0_0_still_works(self):
-        c = Coach()
+    def test_the_first_answer_stays_and_a_later_drop_counts(self):
+        for old in (False, True):  # old: saved by 1.0.0, without "first"
+            c = Coach()
+            self.assertIn("Readiness: on track", c.run("ccar-f", "--mode", "mock"))
+            if old:
+                state = c.state
+                for a in state["exams"]["ccar-f"]["answers"].values():
+                    del a["first"]
+                c.put(state)
+            self.assertIn("Readiness: on track", c("status", "ccar-f"))
+            self.assertNotIn("Readiness: on track", c.run("ccar-f", "--mode", "mock", wrong=60))
+            self.assertIn("100% right the first time, 0% on the last try", c("status", "ccar-f"))
+            self.assertIn("Readiness: on track", c.run("ccar-f", "--mode", "mock"))
+
+    def test_progress_of_1_0_0_can_be_imported(self):
+        c, new = Coach(), Coach()
         c.run("ccar-f", "--mode", "mock", wrong=18)
-        c.day = "2027-01-05"
-        c.run("ccar-f", "--mode", "review", "--count", 60)
         state = c.state
         for a in state["exams"]["ccar-f"]["answers"].values():
             del a["first"]
         c.put(state)
-        self.assertRegex(c("status", "ccar-f"), r"got (6\d|7\d)% right the first time")
         c("export", Path(c.home) / "old.json")
-        Coach()("import", Path(c.home) / "old.json")
+        new("import", Path(c.home) / "old.json")
+        self.assertRegex(new("status", "ccar-f"), r"(6\d|7\d)% right the first time, (6\d|7\d)% on the last try")
+
+    def test_impossible_first_answers_are_refused(self):
+        a = {"seen": 1, "right": 0, "streak": 0, "last": False, "due": "2027-01-05"}
+        for first, ok in ((True, False), (False, True)):
+            c = Coach()
+            c.run("ccao-f", "--count", 1)
+            state = c.state
+            qid = next(iter(state["exams"]["ccao-f"]["answers"]))
+            state["exams"]["ccao-f"]["answers"][qid] = {**a, "first": first}
+            file = Path(c.home) / "in.json"
+            file.write_text(json.dumps(state), encoding="utf-8")
+            Coach()("import", file, ok=ok)
+
+    def test_exactly_80_percent_is_enough(self):
+        topics = data("topics", "ccao-f")
+        self.assertEqual(coach.weighted(topics, {d["id"]: (n, n, r) for d, (r, n) in zip(
+            topics["domains"], ((3, 3), (3, 4), (7, 9), (5, 7), (8, 9), (5, 7)))})[0], 0.8)
 
 
 if __name__ == "__main__":
