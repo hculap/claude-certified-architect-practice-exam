@@ -1209,7 +1209,7 @@
     1,
     3
    ],
-   "explanation": "B and D are right: the company's own backend runs the custom tool, so a payout is held only if the code that receives `agent.custom_tool_use` holds it for a reviewer; and a session paused for an `always_ask` confirmation stays idle until someone answers, so the application needs its own deadline and escalation, sending a `user.tool_confirmation` deny with a `deny_message` when no reviewer acts. A fails on its own: an `always_ask` policy can cover a custom tool and makes the session wait for a confirmation, but it cannot stop the company's backend, and one that pays within a second of the event without checking `evaluated_permission` still pays. C fails because `auto` is not a human checkpoint: a call the server judges safe runs before anyone sees it. E leaves a control to the model following an instruction and asks the wrong person, since the seller is not a finance reviewer.",
+   "explanation": "B and D are right: the company's own backend runs the custom tool, so a payout is held only if the code that receives `agent.custom_tool_use` holds it for a reviewer; and a session paused for an `always_ask` confirmation stays idle until someone answers, so the application needs its own deadline and escalation, sending a `user.tool_confirmation` deny with a `deny_message` when no reviewer acts. A fails on its own: an `always_ask` policy can cover a custom tool and makes its call wait for a confirmation, but it cannot stop the company's backend, and one that pays within a second of the event without checking `evaluated_permission` still pays. C fails because `auto` is not a human checkpoint: a call the server judges safe runs before anyone sees it. E leaves a control to the model following an instruction and asks the wrong person, since the seller is not a finance reviewer.",
    "sources": [
     "https://platform.claude.com/docs/en/managed-agents/permission-policies"
    ]
@@ -1433,7 +1433,7 @@
    "answer": [
     3
    ],
-   "explanation": "D is right: structured outputs constrain the response to a schema, so the parser receives valid JSON with its required fields, and a deterministic parse check in the replay measures what the quality judge did not. Only then does a canary make sense. A treats a 6% contract failure as noise and pays for retries that can fail again. B handles prose before the object but not the remarks after it, and a single replay shows only the cases it happened to contain. C is not enforceable: even with careful prompting, parsing errors and missing fields remain possible, which is the problem structured outputs exist to solve.",
+   "explanation": "D is right: structured outputs constrain the response to a schema, so a response that completes normally is valid JSON with the required fields (check the stop reason before parsing), and a deterministic parse check in the replay measures what the quality judge did not. Only then does a canary make sense. A treats a 6% contract failure as noise and pays for retries that can fail again. B handles prose before the object but not the remarks after it, and a single replay shows only the cases it happened to contain. C is not enforceable: even with careful prompting, parsing errors and missing fields remain possible, which is the problem structured outputs exist to solve.",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
    ]
@@ -1523,7 +1523,7 @@
     0,
     2
    ],
-   "explanation": "A and C are right: `allowed_tools` does not constrain bypass mode, which approves each call, while `dontAsk` denies anything not pre-approved, so Write and `curl` are refused. Removing Bash is still needed, because built-in read-only commands such as `cat` and `ls` run without approval in every mode, and the service must run no shell commands. B fails because calls that bypass mode approves never reach `canUseTool`. D fails because a rule on `curl *` misses `/usr/bin/curl`, `sh -c` and other programs, and bypass still approves Write. E records the calls but does not stop them.",
+   "explanation": "A and C are right: `allowed_tools` does not constrain bypass mode, which approves nearly every call, while `dontAsk` denies any call that would otherwise prompt, so Write and `curl` are refused. Removing Bash is still needed, because built-in read-only commands such as `cat` and `ls` run without approval in every mode, and the service must run no shell commands. B fails because calls that bypass mode approves never reach `canUseTool`. D fails because a rule on `curl *` misses `/usr/bin/curl`, `sh -c` and other programs, and bypass still approves Write. E records the calls but does not stop them.",
    "sources": [
     "https://code.claude.com/docs/en/agent-sdk/permissions",
     "https://code.claude.com/docs/en/permissions"
