@@ -5,8 +5,8 @@ license: MIT for the code; questions and notes under CC BY-NC 4.0 (data/LICENSE)
 compatibility: Needs Python 3.8+ to run scripts/coach.py. No packages, no network access.
 metadata:
   author: Szymon Paluch
-  version: "1.0.0"
-  homepage: https://szymonpaluch.com/claude-certification-practice-exams
+  version: "1.0.1"
+  homepage: https://szymonpaluch.com/certified-ai-consultant-program/skill
 ---
 
 # Cert Coach

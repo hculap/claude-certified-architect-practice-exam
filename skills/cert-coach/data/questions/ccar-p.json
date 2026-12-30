@@ -480,7 +480,7 @@
    "answer": [
     1
    ],
-   "explanation": "B is right: Anthropic's guidance is that a knowledge base under about 200,000 tokens can simply go in the prompt, with no need for RAG, and prompt caching makes the repeated prefix cheaper and faster on every request after the first. At 110,000 tokens nothing is chunked or missed, and quoting keeps answers on approved wording. A adds infrastructure and a retrieval failure mode this corpus does not need; contextual retrieval is the right fix when RAG is actually required. C discards the verbatim text the answers must reuse. D still depends on retrieval finding the right section, so misses remain possible.",
+   "explanation": "B is right: Anthropic's guidance is that a knowledge base under about 200,000 tokens can simply go in the prompt, with no need for RAG, and prompt caching makes the repeated prefix cheaper and faster on every request that finds it in the cache, which at about 2,000 questions a working day is most of them. At 110,000 tokens nothing is chunked or missed, and quoting keeps answers on approved wording. A adds infrastructure and a retrieval failure mode this corpus does not need; contextual retrieval is the right fix when RAG is actually required. C discards the verbatim text the answers must reuse. D still depends on retrieval finding the right section, so misses remain possible.",
    "sources": [
     "https://www.anthropic.com/engineering/contextual-retrieval",
     "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
@@ -653,7 +653,7 @@
    "answer": [
     1
    ],
-   "explanation": "B is right: client tools run in your own code, so the handler can check every call against the order record and refuse it deterministically, whatever was said in the chat; an is_error result tells Claude why, and the supervisor rule becomes a queue instead of a request to the model. A fails because the policy was already in the prompt and the tester talked past it; more wording does not make a rule binding. C only guarantees the shape of the input, and a static schema cannot know each order's paid total. D is detective: the money has already gone, and clawbacks are unreliable.",
+   "explanation": "B is right: client tools run in your own code, so the handler can check every call against the order record and refuse it deterministically, whatever was said in the chat; an is_error result tells Claude why, and the supervisor rule becomes a queue instead of a request to the model. A fails because the policy was already in the prompt and the tester talked past it; more wording does not make a rule binding. C guarantees only the shape of the input, and only when the stop reason is `tool_use`; a static schema cannot know each order's paid total. D is detective: the money has already gone, and clawbacks are unreliable.",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls",
     "https://www.anthropic.com/engineering/building-effective-agents"
@@ -809,7 +809,7 @@
    "answer": [
     1
    ],
-   "explanation": "B is right: the prompt-caching docs state that for concurrent requests a cache entry becomes available only after the first response begins, so 400 simultaneous requests each write their own entry at the 1.25x write price, which costs more than no caching. Sending one request first, or a `max_tokens: 0` pre-warm that writes the cache without generating output, lets the other 399 read it. A is wrong because no entry existed yet when the requests arrived; a longer lifetime changes nothing. C puts the breakpoint on content that differs every time, so no prefix could ever match. D misstates the scope: on the Claude API, caches are isolated per workspace, not per key.",
+   "explanation": "B is right: the prompt-caching docs state that for concurrent requests a cache entry becomes available only after the first response begins, so 400 simultaneous requests each write their own entry at the 1.25x write price, which costs more than no caching. Send one request and wait until its response starts, or run a `max_tokens: 0` pre-warm that writes the cache without generating output; the rest can then read the entry. A is wrong because no entry existed yet when the requests arrived; a longer lifetime changes nothing. C puts the breakpoint on content that differs every time, so no prefix could ever match. D misstates the scope: on the Claude API, caches are isolated per workspace, not per key.",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
    ]
@@ -1096,7 +1096,7 @@
    "answer": [
     1
    ],
-   "explanation": "B is right: a `max_tokens` stop reason means the response reached the configured output limit, and the documented handling is to raise `max_tokens` or continue the response, treating the output as incomplete. The evidence fits exactly: only the longest orders fail, and each response is valid until it is cut off. A larger model (A) hits the same 4,096-token cap. C misreads truncation as a formatting problem, and every retry stops at the same limit again. D blames a feature that does not affect generation; Anthropic states that responses are identical with or without prompt caching.",
+   "explanation": "B is right: a `max_tokens` stop reason means the output limit cut the response short, and the documented handling is to raise `max_tokens` or continue the response, treating the output as incomplete. The evidence fits exactly: only the longest orders fail, and each response is valid until it is cut off. A larger model (A) hits the same 4,096-token cap. C misreads truncation as a formatting problem, and every retry stops at the same limit again. D blames a feature that does not affect generation; Anthropic states that responses are identical with or without prompt caching.",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
     "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
@@ -1255,7 +1255,7 @@
     2,
     5
    ],
-   "explanation": "A, C and F are right: they add the missing input gate, output gate and feedback loop. A stops wrong or empty uploads before extraction, so the model is never asked to fill fields from a blank page. C checks business rules a schema cannot express: structured outputs guarantee valid, typed fields, not that items add up or that a policy exists. F turns corrections into a regression suite, so every change is measured before release. B still writes unchecked values; a stronger model is not a control. D changes output room, not whether the input is a claim document. E grows the prompt with every fix and never tests the result; Anthropic advises curating a few canonical examples instead.",
+   "explanation": "A, C and F are right: they add the missing input gate, output gate and feedback loop. A stops wrong or empty uploads before extraction, so the model is never asked to fill fields from a blank page. C checks business rules a schema cannot express: when a response completes normally, structured outputs guarantee valid, typed fields, not that items add up or that a policy exists. F turns corrections into a regression suite, so every change is measured before release. B still writes unchecked values; a stronger model is not a control. D changes output room, not whether the input is a claim document. E grows the prompt with every fix and never tests the result; Anthropic advises curating a few canonical examples instead.",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
     "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",

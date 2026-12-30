@@ -1082,7 +1082,7 @@
      "name": "Agent SDK and Claude Code Configuration",
      "notes": [
       {
-       "text": "Use a PreToolUse hook for a rule that depends on checking something at run time, and make it exit with code 2 to block the call and return the reason. Exit code 1 only shows an error notice, and the action still goes ahead. A PostToolUse hook runs after the change is already made.",
+       "text": "Use a PreToolUse hook for a rule that depends on checking something at run time, and make it exit with code 2 to block the call and return the reason. Exit code 1 normally only shows an error notice, and the action still goes ahead. A PostToolUse hook runs after the change is already made.",
        "questions": [
         2
        ],
