@@ -266,7 +266,7 @@
    "answer": [
     3
    ],
-   "explanation": "D is right: a reviewer in a fresh subagent context sees only the diff and the criteria it is given, not the reasoning that produced the change, so it judges the result on its own terms. Claude Code's guidance also says to limit findings to gaps that affect correctness or the stated requirements, because a reviewer told to find problems will report some even when the work is sound. A keeps the implementer grading its own work and invites invented findings. B hands the reviewer the same reasoning that made the bugs look correct. C makes the same biased context think longer; more effort does not add independence.",
+   "explanation": "D is right: a fresh subagent gets the diff, the criteria and the project's CLAUDE.md, but not the conversation that produced the change, so it judges the result on its own terms. Claude Code's guidance also says to limit findings to gaps that affect correctness or the stated requirements, because a reviewer told to find problems will report some even when the work is sound. A keeps the implementer grading its own work and invites invented findings. B hands the reviewer the same reasoning that made the bugs look correct. C makes the same biased context think longer; more effort does not add independence.",
    "sources": [
     "https://code.claude.com/docs/en/best-practices"
    ]
@@ -287,7 +287,7 @@
    "answer": [
     1
    ],
-   "explanation": "B is right: Claude Code's best practices for a scripted migration are to try the prompt on a few files first, fix it, then run one `claude -p` call per file, using `--allowedTools` to pre-approve the edits and commits and `--permission-mode dontAsk` to refuse most other calls that would have prompted. A commit per file keeps each change reviewable and revertible. A pushes 1,400 files through one context window and needs a person awake all night. C removes every permission check from an unattended run and skips the trial, so a flawed prompt is repeated 1,400 times. D produces one huge, unreviewable change that can exceed what a single response can return.",
+   "explanation": "B is right: Claude Code's best practices for a scripted migration are to try the prompt on a few files first, fix it, then run one `claude -p` call per file, using `--allowedTools` to pre-approve the edits and commits and `--permission-mode dontAsk` to refuse most other calls that would have prompted. A commit per file keeps each change reviewable and revertible. A pushes 1,400 files through one context window and needs a person awake all night. C skips nearly every permission check in an unattended run, and it skips the trial too, so a flawed prompt is repeated 1,400 times. D produces one huge, unreviewable change that can exceed what a single response can return.",
    "sources": [
     "https://code.claude.com/docs/en/best-practices",
     "https://code.claude.com/docs/en/headless"
@@ -537,7 +537,7 @@
    "answer": [
     2
    ],
-   "explanation": "C is right: a `Stop` hook runs when the agent tries to finish, and returning `decision: \"block\"` with a `reason` prevents the stop and tells Claude why it must continue, so the test check happens every time instead of depending on the prompt. Checking `stop_hook_active`, plus Claude Code's cap on consecutive continuations, keeps it from looping forever on a test that cannot be fixed. A gives Claude information after edits, but nothing stops it from ending the turn while tests fail, and it reruns the whole suite on every edit. B only raises a ceiling; the agent is choosing to stop early, not running out of turns. D repeats an instruction the agent already ignores in 9% of runs.",
+   "explanation": "C is right: a `Stop` hook runs each time the agent finishes responding, and returning `decision: \"block\"` with a `reason` prevents the stop and tells Claude why it must continue, so the test check no longer depends on the prompt. Checking `stop_hook_active` keeps it from looping forever on a test that cannot be fixed; Claude Code's cap on consecutive continuations is not enough on its own, because its count resets each time Claude calls a tool. A gives Claude information after edits, but nothing stops it from ending the turn while tests fail, and it reruns the whole suite on every edit. B only raises a ceiling; the agent is choosing to stop early, not running out of turns. D repeats an instruction the agent already ignores in 9% of runs.",
    "sources": [
     "https://code.claude.com/docs/en/hooks",
     "https://code.claude.com/docs/en/agent-sdk/hooks",
@@ -582,7 +582,7 @@
    "answer": [
     1
    ],
-   "explanation": "B is right: Anthropic's guidance on defining tools puts clear descriptions first, then recommends `input_examples` for tools with nested objects, optional parameters or format-sensitive inputs, because example calls show Claude when to include optional parameters and how to structure complex inputs. Here the description is already detailed and simple calls work, so what is missing is how the fields combine. A guarantees schema-valid inputs, and these calls are already valid. C would force `weekdays`, `month_day` and an end date into every call, including daily and open-ended bookings. D only fires when the backend rejects a call, and these wrong bookings are accepted.",
+   "explanation": "B is right: Anthropic's guidance on defining tools puts clear descriptions first, then recommends `input_examples` for tools with nested objects, optional parameters or format-sensitive inputs, because example calls show Claude when to include optional parameters and how to structure complex inputs. Here the description is already detailed and simple calls work, so what is missing is how the fields combine. A guarantees schema-valid inputs when the stop reason is `tool_use`, and these calls are already valid. C would force `weekdays`, `month_day` and an end date into every call, including daily and open-ended bookings. D only fires when the backend rejects a call, and these wrong bookings are accepted.",
    "sources": [
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
     "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
@@ -789,7 +789,7 @@
     2,
     4
    ],
-   "explanation": "C and E are right: in Claude Code, `disable-model-invocation: true` stops Claude from invoking a skill and takes its description out of Claude's context, but leaves the skill in the `/` menu; `user-invocable: false` is the field that hides it from the menu while Claude can still load it. The skills docs also warn that `context: fork` suits skills with an explicit task: a skill of guidelines gives the subagent no actionable prompt, so it returns little, and the notes never reach the session doing the edits. A lets Claude invoke the skill but keeps it in the menu. B keeps the notes in a fork that still gets no task. D adds trigger text that Claude cannot see while model invocation is disabled.",
+   "explanation": "C and E are right: in Claude Code, `disable-model-invocation: true` stops Claude from invoking a skill and takes its description out of Claude's context, but leaves the skill in the `/` menu; `user-invocable: false` is the field that hides it from the menu while Claude can still load it. The skills docs also warn that `context: fork` suits skills with an explicit task: a skill of guidelines gives the subagent no actionable prompt, so it returns little of use, and the notes themselves stay with the subagent instead of the session doing the edits. A lets Claude invoke the skill but keeps it in the menu. B keeps the notes in a fork that still gets no task. D adds trigger text that Claude cannot see while model invocation is disabled.",
    "sources": [
     "https://code.claude.com/docs/en/skills"
    ]
@@ -1012,7 +1012,7 @@
    "answer": [
     2
    ],
-   "explanation": "C is right: the Messages API is stateless and accepts earlier turns that never came from Claude, so whoever builds the `messages` array decides what the model believes was said. Keeping history on the server and accepting only new user text takes that control from the client, and students can still resume on any device. A still forwards the edited history, forged assistant turn included. B fails the resume requirement, because a thread is expected to expire 5 minutes after the last stored response and is deleted no more than an hour after its last use, and whatever the client posts is still forwarded. D also still forwards the edited history, which the requirement forbids, so the forged turns keep shaping what the model believes it already said.",
+   "explanation": "C is right: the Messages API is stateless by default and accepts earlier turns that never came from Claude, so whoever builds the `messages` array decides what the model believes was said. Keeping history on the server and accepting only new user text takes that control from the client, and students can still resume on any device. A still forwards the edited history, forged assistant turn included. B fails the resume requirement, because a thread is expected to expire 5 minutes after the last stored response and is deleted no more than an hour after its last use, and whatever the client posts is still forwarded. D also still forwards the edited history, which the requirement forbids, so the forged turns keep shaping what the model believes it already said.",
    "sources": [
     "https://platform.claude.com/docs/en/build-with-claude/working-with-messages",
     "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages",
@@ -1301,7 +1301,7 @@
    "answer": [
     3
    ],
-   "explanation": "D is right: MCP tools are named `mcp__<server>__<tool>`, and a matcher made only of letters, digits and underscores is compared as an exact string, so `mcp__warehouse` names no tool and never fires. Adding `.*`, or using the full tool name, puts the hook in front of every warehouse call, where exit code 2 blocks it. A is wrong because MCP tools appear under their own names in hook events, not as Bash. B fails because the tool is already allowed, so no permission prompt arises, and exit code 2 is not honored for `PermissionRequest` in any case. C runs after the statement has executed, so the table is already gone.",
+   "explanation": "D is right: MCP tools are named `mcp__<server>__<tool>`, and a matcher made only of letters, digits and underscores is compared as an exact string, so `mcp__warehouse` names no tool and never fires. With `mcp__warehouse__.*` the hook runs before every call to a warehouse tool, and with the full name `mcp__warehouse__execute_sql` before every call to that one tool; exit code 2 then blocks the call. A is wrong because MCP tools appear under their own names in hook events, not as Bash. B fails because the tool is already allowed, so no permission prompt arises, and exit code 2 is not honored for `PermissionRequest` in any case. C runs after the statement has executed, so the table is already gone.",
    "sources": [
     "https://code.claude.com/docs/en/hooks"
    ]

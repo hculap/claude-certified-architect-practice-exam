@@ -137,7 +137,7 @@
    "study": [
     "Read the Messages API docs on working with messages, streaming, vision, PDF support and the Files API, then the errors page, the Message Batches API and the page on model IDs and versioning. Note which file types the Files API takes as documents, which errors are worth retrying, and what a pinned model ID guarantees.",
     "Build a small app with a client SDK that uploads a PDF and an image through the Files API, converts a .docx to plain text before sending it, reads content blocks by type and logs the request-id of each call. Then send fifty requests through the Message Batches API and match the results back by custom_id, since they can arrive in any order.",
-    "Redo the practice questions from this domain. Retry a rate-limit 429 or a 529 with backoff, honoring retry-after (a spend-cap 429 has none and keeps failing), and fix a 400 instead of retrying it, since it means the request is wrong or hit a spend limit you set. Work that needs no immediate response can go through the Batches API at half the standard price, and since the Messages API is stateless, CLAUDE.md reaches the model only if your code puts it in the request."
+    "Redo the practice questions from this domain. Retry a rate-limit 429 or a 529 with backoff, honoring retry-after (a spend-cap 429 has none and keeps failing), and fix a 400 instead of retrying it, since it means the request is wrong or hit a spend limit you set. Work that needs no immediate response can go through the Batches API at half the standard price, and since the Messages API is stateless by default, CLAUDE.md reaches the model only if your code puts it in the request."
    ],
    "tasks": [
     {
@@ -815,7 +815,7 @@
        ]
       },
       {
-       "text": "Strict mode guarantees that a call fits the schema, not that it means what the user asked for. When valid calls still misuse nested or optional fields, add `input_examples` that show complete combinations. Good descriptions come first, and making every field required distorts the simple calls.",
+       "text": "Strict mode guarantees that a completed call fits the schema, not that it means what the user asked for. When valid calls still misuse nested or optional fields, add `input_examples` that show complete combinations. Good descriptions come first, and making every field required distorts the simple calls.",
        "questions": [
         26
        ],

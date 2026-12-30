@@ -215,7 +215,7 @@
    "answer": [
     2
    ],
-   "explanation": "The CLAUDE.md hierarchy loads user-scoped instructions from ~/.claude/CLAUDE.md, which is personal to a machine and is NOT shared through version control — the classic 'new teammate didn't get the instructions' symptom. Committing the conventions to the project-scoped .claude/CLAUDE.md (or repo root) makes them load for every clone, so C is correct. An @import to ~/.claude/CLAUDE.md (A) fails because that file doesn't exist on the teammates' machines. Running /memory (B) only inspects already-loaded memory files; it cannot pull in instructions that were never in a shared scope. A skill (D) is on-demand rather than always-loaded, so it wouldn't provide the persistent conventions the team wants.",
+   "explanation": "The CLAUDE.md hierarchy loads user-scoped instructions from ~/.claude/CLAUDE.md, which is personal to a machine and is NOT shared through version control — the classic 'new teammate didn't get the instructions' symptom. Committing the conventions to the project-scoped .claude/CLAUDE.md (or repo root) makes them load for every clone, so C is correct. An @import to ~/.claude/CLAUDE.md (A) fails because that file doesn't exist on the teammates' machines. Running /memory (B) lists the memory files and opens them for editing; it cannot pull in instructions that were never in a shared scope. A skill (D) is on-demand rather than always-loaded, so it wouldn't provide the persistent conventions the team wants.",
    "sources": []
   },
   {
@@ -443,7 +443,7 @@
    "answer": [
     0
    ],
-   "explanation": "Parallel subagents are launched by issuing multiple Task calls in one assistant response; because the three regional searches are independent, doing so collapses their latency to roughly the slowest single search. Merging into one looping subagent (B) removes the parallelism and the per-region differentiation. An iteration cap (C) does not address latency and risks dropping regions entirely. tool_choice 'any' (D) governs which tool the model picks, not whether subagents run concurrently. In current Claude Code versions the Task tool is called Agent.",
+   "explanation": "Parallel subagents are launched by issuing multiple Task calls in one assistant response; because the three regional searches are independent, doing so collapses their latency to roughly the slowest single search. Merging into one looping subagent (B) removes the parallelism and the per-region differentiation. An iteration cap (C) does not address latency and risks dropping regions entirely. tool_choice 'any' (D) only requires a call to some tool, and models such as Claude Opus 5.6 and Claude Sonnet 5.6 reject it; it does not make subagents run concurrently. In current Claude Code versions the Task tool is called Agent.",
    "sources": []
   },
   {
@@ -481,7 +481,7 @@
    "answer": [
     3
    ],
-   "explanation": "Open-ended investigation calls for dynamic decomposition, where the coordinator spawns follow-up subtasks in response to what earlier findings reveal; a fixed chain suits only predictable, well-defined multi-aspect work and structurally cannot chase subtopics it did not pre-plan. Few-shot formatting examples (A) and a second formatting pass (C) improve presentation, not investigative coverage. Raising temperature (B) adds randomness, not the adaptive depth that surfaces emerging subtopics.",
+   "explanation": "Open-ended investigation calls for dynamic decomposition, where the coordinator spawns follow-up subtasks in response to what earlier findings reveal; a fixed chain suits only predictable, well-defined multi-aspect work and structurally cannot chase subtopics it did not pre-plan. Few-shot formatting examples (A) and a second formatting pass (C) improve presentation, not investigative coverage. Raising temperature (B) adds randomness, not the adaptive depth that surfaces emerging subtopics, and API version 2026-10-21 no longer accepts the parameter.",
    "sources": []
   },
   {
@@ -728,7 +728,7 @@
    "answer": [
     2
    ],
-   "explanation": "In a hub-and-spoke design each subagent starts with a clean context and sees only what the coordinator writes into its Task prompt, so unless prior findings are passed in, the subagent rediscovers and can contradict them — making C correct. A is wrong because the Task tool governs spawning further subagents, not inheriting context. B is irrelevant: interactive delegation does not run through the Batches API. D is wrong because tool_choice controls which tool is invoked, not whether earlier conclusions are carried over. In current Claude Code versions the Task tool is called Agent, and one kind of subagent, a fork, does inherit the conversation.",
+   "explanation": "In a hub-and-spoke design each subagent starts with its own context: its system prompt, the project's instructions and the Task prompt the coordinator writes, but not the coordinator's conversation. Unless prior findings are passed in, the subagent rediscovers and can contradict them, so C is correct. A is wrong because the Task tool governs spawning further subagents, not inheriting context. B is irrelevant: interactive delegation does not run through the Batches API. D is wrong because tool_choice controls which tool is invoked, not whether earlier conclusions are carried over. In current Claude Code versions the Task tool is called Agent, and one kind of subagent, a fork, does inherit the conversation.",
    "sources": []
   },
   {
@@ -880,7 +880,7 @@
    "answer": [
     1
    ],
-   "explanation": "CI consumers must read structured, machine-parseable output rather than parsing free-form natural language. Running with --output-format json and a --json-schema forces findings into typed fields (severity, file, line) the gate can evaluate deterministically, so key B is correct. A builds a brittle synonym-normalization layer that will always lag new phrasings and is unneeded once output is structured. C is a prompt-only instruction that offers no deterministic guarantee — the model can still deviate. D misunderstands temperature: even at 0 the output is prose, not a stable schema, and the gate remains fragile.",
+   "explanation": "CI consumers must read structured, machine-parseable output rather than parsing free-form natural language. Running with --output-format json and a --json-schema forces findings into typed fields (severity, file, line) the gate can evaluate deterministically, so key B is correct. A builds a brittle synonym-normalization layer that will always lag new phrasings and is unneeded once output is structured. C is a prompt-only instruction that offers no deterministic guarantee — the model can still deviate. D misunderstands temperature: even at 0 the output is prose, not a stable schema, so the gate remains fragile, and API version 2026-10-21 no longer accepts the parameter.",
    "sources": []
   },
   {
@@ -937,7 +937,7 @@
    "answer": [
     3
    ],
-   "explanation": "CLAUDE.md is always loaded, so anything job-specific placed there taxes every unrelated run. A Skill loads on demand only when its job invokes it, so moving the rubric into .claude/skills keeps it available to the review job while leaving CLAUDE.md lean for the rest — key D is correct. A loses versioned reuse and bloats the command definition. B is a fragile symlink hack that duplicates and desynchronizes the guidance. C makes the file shorter, but imported files are expanded and loaded together with the CLAUDE.md that references them, so every job still pays for the rubric.",
+   "explanation": "The project's CLAUDE.md loads at the start of every run that doesn't use --bare, so anything job-specific placed there taxes every unrelated job. A Skill's full text loads only when the skill is used, so moving the rubric into .claude/skills keeps it available to the review job while leaving CLAUDE.md lean for the rest: D is correct. Setting disable-model-invocation: true keeps Claude from loading it on its own in the other jobs. A loses versioned reuse and bloats the command definition. B is a fragile symlink hack that duplicates and desynchronizes the guidance. C makes the file shorter, but imported files are expanded and loaded together with the CLAUDE.md that references them, so every job still pays for the rubric.",
    "sources": []
   },
   {
@@ -1013,7 +1013,7 @@
    "answer": [
     1
    ],
-   "explanation": "The governing principle is that tool_use with a JSON schema is the most reliable way to obtain structured output because the model returns a JSON object in the tool_use block instead of free text, so there are no code fences or lead-in sentences to strip. Forcing the tool guarantees the structured path is taken, and `strict: true` on the tool makes its input follow the schema whenever the stop reason is tool_use. Prompt instructions plus temperature 0 (A) still rely on the model formatting free text and leave residual failures. Regex stripping (C) is a brittle patch that breaks on unexpected wrappers and does not address the root cause. Capping max_tokens (D) can truncate valid JSON and does not stop fence-wrapping. Newer models such as Claude Opus 5.6 and Claude Sonnet 5.6 reject a forced tool_choice with a 400 error; there the docs advise structured outputs for a fixed JSON shape.",
+   "explanation": "The governing principle is that tool_use with a JSON schema is the most reliable way to obtain structured output because the model returns a JSON object in the tool_use block instead of free text, so there are no code fences or lead-in sentences to strip. Forcing the tool guarantees the structured path is taken, and `strict: true` on the tool makes its input follow the schema whenever the stop reason is tool_use. Prompt instructions plus temperature 0 (A) still rely on the model formatting free text and leave residual failures, and API version 2026-10-21 no longer accepts temperature. Regex stripping (C) is a brittle patch that breaks on unexpected wrappers and does not address the root cause. Capping max_tokens (D) can truncate valid JSON and does not stop fence-wrapping. Newer models such as Claude Opus 5.6 and Claude Sonnet 5.6 reject a forced tool_choice with a 400 error; there the docs advise structured outputs for a fixed JSON shape.",
    "sources": []
   },
   {
@@ -1032,7 +1032,7 @@
    "answer": [
     2
    ],
-   "explanation": "The principle is that a JSON schema guarantees structural and type validity but cannot enforce semantic correctness such as line items summing to a total. The correct response is a downstream business-rule validation step that recomputes the sum and flags or retries mismatches. Option A confuses a structural constraint (additionalProperties) with an arithmetic invariant it cannot express. Option B misuses tool_choice, which controls tool selection, not numeric correctness. Option D misattributes a semantic discrepancy to a token limit; truncation would cause parse or completeness failures, not silent miscalculation.",
+   "explanation": "The principle is that strict tool use guarantees structure and types when the stop reason is tool_use, but a schema cannot enforce semantic correctness such as line items summing to a total. The correct response is a downstream business-rule validation step that recomputes the sum and flags or retries mismatches. Option A confuses a structural constraint (additionalProperties) with an arithmetic invariant it cannot express. Option B misuses tool_choice, which controls tool selection, not numeric correctness. Option D misattributes a semantic discrepancy to a token limit; truncation would cause parse or completeness failures, not silent miscalculation.",
    "sources": []
   },
   {
@@ -1051,7 +1051,7 @@
    "answer": [
     3
    ],
-   "explanation": "The principle is that making the field nullable gives the model a sanctioned way to represent absence, so it returns null instead of fabricating a value to satisfy a required field. The key can stay required while its value may be null; an optional field would also stop the fabrication, but the key would then be omitted rather than set to null. Pairing this with an explicit instruction to emit null when the data is absent directly addresses the hallucination. A confidence score (A) is poorly calibrated and does not stop the fabrication, only tries to filter it afterward. Setting tool_choice to \"auto\" (B) risks skipping extraction entirely for otherwise-complete documents. A few-shot example of a valid PO (C) reinforces the format but gives no path for the missing case, which is the actual problem.",
+   "explanation": "The principle is that making the field nullable gives the model a sanctioned way to represent absence, so it returns null instead of fabricating a value to satisfy a required field. The docs advise keeping the key required while its value may be null, because Claude might skip an optional key even when the document has a value for it. Pairing this with an explicit instruction to emit null when the data is absent directly addresses the hallucination. A confidence score (A) is poorly calibrated and does not stop the fabrication, only tries to filter it afterward. Setting tool_choice to \"auto\" (B) risks skipping extraction entirely for otherwise-complete documents. A few-shot example of a valid PO (C) reinforces the format but gives no path for the missing case, which is the actual problem.",
    "sources": []
   },
   {
@@ -1089,7 +1089,7 @@
    "answer": [
     1
    ],
-   "explanation": "The validation-retry principle is to feed the model its own failed output plus the exact validation errors, so it can correct the specific fields rather than re-deriving everything blindly. This targeted feedback is far more likely to resolve a rule violation than repetition. Re-running the same prompt (A, C) provides no new information and mostly reproduces the same error. The Batch API (D) is for high-volume latency-tolerant work, not a corrective loop, and it does nothing to give the model the failure context it needs to fix the fields.",
+   "explanation": "The validation-retry principle is to feed the model its own failed output plus the exact validation errors, so it can correct the specific fields rather than re-deriving everything blindly. This targeted feedback is far more likely to resolve a rule violation than repetition. Re-running the same prompt (A, C) gives the model no new information, so the same error can come back, and API version 2026-10-21 no longer accepts the temperature setting in C. The Batch API (D) is for high-volume latency-tolerant work, not a corrective loop, and it does nothing to give the model the failure context it needs to fix the fields.",
    "sources": []
   },
   {

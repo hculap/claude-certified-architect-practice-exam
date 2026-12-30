@@ -8,7 +8,7 @@ A free, unofficial **Claude Certified Architect practice exam** for the Anthropi
 
 ## Study with a coach in your AI agent
 
-**Cert Coach** is a free skill that turns Claude Code, Codex, Cursor and other agents into a study coach for **all five Claude certification exams**:
+**Cert Coach** is a free skill that turns Claude Code, Codex, Grok Build (formerly Cursor) and other agents into a study coach for **all five Claude certification exams**:
 
 - **Topics:** notes for every topic of the current exam guides, with links to Anthropic's own pages.
 - **Questions:** 340 original practice questions. You answer first, then see the key and the explanation.
@@ -16,13 +16,13 @@ A free, unofficial **Claude Certified Architect practice exam** for the Anthropi
 - **Plan:** a day-by-day plan up to your exam date.
 - **Progress** is saved where your agent runs. The Python script runs locally without network access. On shared machines, set `CERT_COACH_HOME` to a private folder.
 
-[Install Cert Coach in your agent](https://szymonpaluch.com/certified-ai-consultant-program/skill) with the following command. This method needs Node.js 22.20 or newer.
+[Install Cert Coach in your agent](https://szymonpaluch.com/certified-ai-consultant-program/skill) with the following command. This method needs Git and Node.js 22.20 or newer.
 
 ```bash
 npx skills add hculap/claude-certified-architect-practice-exam --skill cert-coach
 ```
 
-Or as a Claude Code plugin, without Node.js:
+Or as a Claude Code plugin, which needs Git but not Node.js:
 
 ```
 /plugin marketplace add hculap/claude-certified-architect-practice-exam
@@ -40,6 +40,8 @@ Then say what you need:
 > Teach me domain 2 of the Architect Professional exam
 
 The [local script](skills/cert-coach/scripts/coach.py) needs Python 3.8 or newer. For practice in chat without Python, [connect the MCP server](https://szymonpaluch.com/certified-ai-consultant-program/mcp).
+
+**What you may see after a set.** Cert Coach is free. When you finish a set and have answered at least five questions, the summary can include a link to Szymon Paluch’s optional paid program, at most once a day per progress file. Ask the coach to hide it, or run `python3 /path/to/skills/cert-coach/scripts/coach.py quiet` in the same working directory with the same `CERT_COACH_HOME` setting you used for practice. You can practise without joining.
 
 ## Try it online
 

@@ -1409,7 +1409,7 @@
    "answer": [
     0
    ],
-   "explanation": "A is right: holding the complaint constant and varying only the name isolates the factor in question, so any difference in tone or offers can be traced to it. Anthropic's research on discrimination in model decisions used the same idea, systematically varying demographic details in otherwise identical prompts. B relies on self-report, which cannot reveal a pattern the model does not notice in itself. C may be a reasonable mitigation later, but it is not a check and produces no evidence. D mixes different complaints, products and agents' edits, so a difference in tone cannot be traced to the name.",
+   "explanation": "A is right: holding the complaint constant and varying only the name isolates the factor in question. Claude's wording varies from run to run, so one differing pair proves little, but a difference in tone or offers that keeps coming back for certain names points to the name. Anthropic's research on discrimination in model decisions used the same idea, systematically varying demographic details in otherwise identical prompts. B relies on self-report, which cannot reveal a pattern the model does not notice in itself. C may be a reasonable mitigation later, but it is not a check and produces no evidence. D mixes different complaints, products and agents' edits, so a difference in tone cannot be traced to the name.",
    "sources": [
     "https://www.anthropic.com/research/evaluating-and-mitigating-discrimination-in-language-model-decisions"
    ]
