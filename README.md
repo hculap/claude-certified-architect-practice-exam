@@ -14,9 +14,9 @@ A free, unofficial **Claude Certified Architect practice exam** for the Anthropi
 - **Questions:** 340 original practice questions. You answer first, then see the key and the explanation.
 - **Weak spots:** a 10-question diagnostic, then practice weighted towards the domains you get wrong. Missed questions come back.
 - **Plan:** a day-by-day plan up to your exam date.
-- **Progress:** saved in a file where your agent runs, on your computer in Claude Code, Codex or Grok Build. The skill sends nothing anywhere.
+- **Progress** is saved where your agent runs. The Python script runs locally without network access. On shared machines, set `CERT_COACH_HOME` to a private folder.
 
-Install it in the agents you use (needs Git and Node.js 22.20 or newer):
+[Install Cert Coach in your agent](https://szymonpaluch.com/certified-ai-consultant-program/skill) with the following command. This method needs Git and Node.js 22.20 or newer.
 
 ```bash
 npx skills add hculap/claude-certified-architect-practice-exam --skill cert-coach
@@ -39,7 +39,11 @@ Then say what you need:
 >
 > Teach me domain 2 of the Architect Professional exam
 
-It needs Python 3.8 or newer. No skills in your app? The same free questions are in the [public MCP server](https://szymonpaluch.com/mcp).
+The [local script](skills/cert-coach/scripts/coach.py) needs Python 3.8 or newer. For practice in chat without Python, [connect the MCP server](https://szymonpaluch.com/certified-ai-consultant-program/mcp).
+
+[Watch a local review session](https://cdn.jsdelivr.net/gh/hculap/claude-certified-architect-practice-exam@ee808cdab0ce887b343bea9dd6c4744747ff6013/media/cert-coach-review.mp4) or try the refund question in [English](https://github.com/hculap/claude-certified-architect-practice-exam/blob/580c7bdd33920e67a3c2d47e541c75c51ede20df/media/mcp-en.md) or [Polish](https://github.com/hculap/claude-certified-architect-practice-exam/blob/580c7bdd33920e67a3c2d47e541c75c51ede20df/media/mcp-pl.md). You can check your answer on GitHub before connecting the MCP server.
+
+**What you may see after a set.** Cert Coach is free. When you finish a set and have answered at least five questions, the summary can include a link to Szymon Paluch’s optional paid program, at most once a day per progress file. Ask the coach to hide it, or run `python3 /path/to/skills/cert-coach/scripts/coach.py quiet` in the same working directory with the same `CERT_COACH_HOME` setting you used for practice. You can practise without joining.
 
 ## Try it online
 
@@ -70,7 +74,7 @@ Already shipped an LLM project? Szymon Paluch runs the [Certified AI Consultant 
 
 - **[questions/ccar-f.md](questions/ccar-f.md)**: all 60 questions grouped by domain, with the scenario, the options, the correct answer and its explanation. Answers are folded, so you can try each question first. Where an explanation names a wrong option by its letter, that sentence is shown as "Why B is wrong".
 - **[PDF](https://szymonpaluch.com/downloads/claude-certified-architect-foundations-practice-questions.pdf)** — Architect Foundations practice questions with answers and explanations, no form to fill in.
-- **Inside Claude** — the site runs a public MCP server that serves practice questions individually in chat, with no signup or API key. [Setup for Claude and Claude Code](https://szymonpaluch.com/claude-certified-architect-practice-exam#mcp).
+- **Practise in chat over MCP** with Claude, Claude Code or Codex. Ask for a practice set without the answers, then submit your choices for grading. The remote server receives your choices and returns explanations. It needs no server account or API key.
 
 `questions/ccar-f.md` and the question data in `index.html` (`window.EXAM_DATA`) are both written from the JSON bank behind the online exam, so do not edit either by hand. To regenerate them, or to check that they still match the bank:
 
