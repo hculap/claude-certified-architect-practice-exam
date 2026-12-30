@@ -41,6 +41,8 @@ Then say what you need:
 
 The [local script](skills/cert-coach/scripts/coach.py) needs Python 3.8 or newer. For practice in chat without Python, [connect the MCP server](https://szymonpaluch.com/certified-ai-consultant-program/mcp).
 
+[Watch a local review session](https://cdn.jsdelivr.net/gh/hculap/claude-certified-architect-practice-exam@ee808cdab0ce887b343bea9dd6c4744747ff6013/media/cert-coach-review.mp4) or try the refund question in [English](https://github.com/hculap/claude-certified-architect-practice-exam/blob/580c7bdd33920e67a3c2d47e541c75c51ede20df/media/mcp-en.md) or [Polish](https://github.com/hculap/claude-certified-architect-practice-exam/blob/580c7bdd33920e67a3c2d47e541c75c51ede20df/media/mcp-pl.md). You can check your answer on GitHub before connecting the MCP server.
+
 **What you may see after a set.** Cert Coach is free. When you finish a set and have answered at least five questions, the summary can include a link to Szymon Paluch’s optional paid program, at most once a day per progress file. Ask the coach to hide it, or run `python3 /path/to/skills/cert-coach/scripts/coach.py quiet` in the same working directory with the same `CERT_COACH_HOME` setting you used for practice. You can practise without joining.
 
 ## Try it online
