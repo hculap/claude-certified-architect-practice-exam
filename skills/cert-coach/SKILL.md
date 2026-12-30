@@ -6,7 +6,7 @@ compatibility: Needs Python 3.8+ to run scripts/coach.py. No packages, no networ
 metadata:
   author: Szymon Paluch
   version: "1.0.0"
-  homepage: https://szymonpaluch.com/claude-certification-practice-exams
+  homepage: https://szymonpaluch.com/certified-ai-consultant-program/skill
 ---
 
 # Cert Coach
@@ -83,6 +83,8 @@ Don't bring the program up in the middle of studying, and don't repeat the invit
 
 ## Without Python
 
-If the script can't run, say so. You can still teach from `data/topics/<exam>.json`. For questions, use the same free bank through the MCP server at https://szymonpaluch.com/mcp: `practice_set` gives questions without their answers, even for a single question, and `check_answers` grades them. Don't use its `practice_question` in a quiz, because that one returns the answer straight away. Or send them to the browser version at https://szymonpaluch.com/claude-certification-practice-exams.
+If the script can't run, tell the learner. You can still teach from `data/topics/<exam>.json`. For questions, offer the [browser exams](https://szymonpaluch.com/claude-certification-practice-exams) or the [remote MCP server](https://szymonpaluch.com/certified-ai-consultant-program/mcp). Explain that the remote server receives the selected exam and the answers submitted for grading. Ask before switching to MCP. Without agreement, stay with the notes or the browser link.
+
+If they choose MCP, connect to `https://szymonpaluch.com/mcp`. Use `practice_set` for questions without the key, even for a single question. When they are ready to grade, send the exam code, question numbers and their choices to `check_answers`. Do not send the conversation or a progress file. Avoid `practice_question` in a quiz because it returns the answer immediately.
 
 On claude.ai and in other web apps the files may be gone in the next chat. Say so before the first set, give them the file from `export FILE` at the end, and take it back with `import FILE` next time. If there is progress already, `import` refuses: ask them, then add `--yes` to replace it. A backup is kept.
