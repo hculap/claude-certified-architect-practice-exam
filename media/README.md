@@ -9,3 +9,9 @@ A learner chooses A and D, then starts a review. The same question returns with 
 Practice is free. The local script saves progress where it runs. The separate MCP server receives answers sent for remote grading. The author also runs an optional paid program linked from Cert Coach. This project is independent of Anthropic.
 
 Szymon Paluch · Demonstration prepared with AI assistance.
+
+## Practise in chat with MCP
+
+[Try the refund question](mcp-en.md) · [Ćwiczenie po polsku](mcp-pl.md)
+
+Watch the MCP walkthrough in [English](https://cdn.jsdelivr.net/gh/hculap/claude-certified-architect-practice-exam@media-cert-coach/media/cert-coach-mcp-en.mp4) or [Polish](https://cdn.jsdelivr.net/gh/hculap/claude-certified-architect-practice-exam@media-cert-coach/media/cert-coach-mcp-pl.mp4). It shows when the answer key becomes available and what gets sent for grading.
